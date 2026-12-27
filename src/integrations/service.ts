@@ -5,9 +5,11 @@ export interface ServiceConfig {
   enhancedMusic: boolean;
   authorisedPcm: boolean;
   delayMs: number;
-  sessions: readonly (InterpretationConfig & {id:string})[];
+  sessions: readonly (InterpretationConfig & {id:string;layout?:unknown})[];
 }
 export interface ServiceSnapshot {
+  serviceNow?:number;
+  transportReset?:boolean;
   diagnostics: unknown;
   outputs: unknown[];
   frames: (OutputFrame|null)[];
@@ -15,11 +17,15 @@ export interface ServiceSnapshot {
 export interface ServiceStatus {
   available:boolean;
   catalogue:{id:string;palettes:string[]}[];
+  revisions?:{music:string;performance:string}|null;
 }
 /** Reference loopback protocol. All calls should be awaited in order. Transport
  * is explicit, no automatic retries of non-idempotent audio ingress. */
 export class ServiceRuntimeClient {
   private token:string|null=null;
+  private offset=0;
+  clockUncertaintyMs=0;
+  serviceTime(browserTime=performance.now()){return browserTime+this.offset;}
   constructor(private base=''){}
   async status():Promise<ServiceStatus>{
     const r=await fetch(this.base+'/api/status',{cache:'no-store'});
@@ -27,19 +33,43 @@ export class ServiceRuntimeClient {
     return r.json();
   }
   private async call<T>(path:string,body:unknown):Promise<T>{
-    const r=await fetch(this.base+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+    const r=await fetch(this.base+'/api/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(3000)});
     if(!r.ok)throw Error((await r.json().catch(()=>null))?.error??'Engine request failed');
-    return r.json();
+    return JSON.parse(await r.text(),reviveEngineArrays);
   }
   async start(config:ServiceConfig){
     if(this.token)throw Error('Already active');
-    const r=await this.call<{token:string}>('session',config);this.token=r.token;
+    const sent=performance.now();
+    const r=await this.call<{token:string;serviceNow:number}>('session',config);
+    const received=performance.now();this.token=r.token;
+    // Conservative lower-bound offset: never timestamps a capture into the service future.
+    this.offset=r.serviceNow-received;this.clockUncertaintyMs=received-sent;
+    try{
+      // Startup may include engine creation. Pick the fastest of three small
+      // clock probes after creation, using a conservative receipt-side bound.
+      for(let i=0;i<3;i++){
+        const a=performance.now();
+        const clock=await this.call<{serviceNow:number}>('clock',{token:this.token});
+        const b=performance.now();
+        if(b-a<this.clockUncertaintyMs){this.offset=clock.serviceNow-b;this.clockUncertaintyMs=b-a;}
+      }
+    }catch(e){await this.stop().catch(()=>{});throw e;}
   }
   async step(chunks:readonly CaptureChunk[],now:number):Promise<ServiceSnapshot>{
     if(!this.token)throw Error('Start service session first');
-    return this.call('step',{token:this.token,now,chunks:chunks.map(c=>({streamId:c.streamId,readEndMs:c.readEndMs,firstFrame:c.firstFrame,
-      bytes:Array.from(c.bytes)}))});
+    return this.call<ServiceSnapshot>('step',{token:this.token,now,chunks:chunks.map(c=>({streamId:c.streamId,readEndMs:c.readEndMs,firstFrame:c.firstFrame,
+      pcm:encodePcm(c.bytes)}))});
   }
   async reset(){if(this.token)await this.call('reset',{token:this.token});}
   async stop(){if(this.token){const token=this.token;this.token=null;await this.call('stop',{token});}}
+}
+
+// Compact base64 PCM; tagged numeric typed arrays preserve engine evidence across JSON.
+function encodePcm(bytes:Uint8Array){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);}
+const numericArrays={Uint8Array,Uint8ClampedArray,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array};
+function reviveEngineArrays(_key:string,value:any):unknown{
+    if(value&&typeof value==='object'&&Object.hasOwn(numericArrays,value.$lightworksArray)&&Array.isArray(value.data)){
+      const C=numericArrays[value.$lightworksArray as keyof typeof numericArrays];return new C(value.data);
+    }
+    return value;
 }

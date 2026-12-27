@@ -1,51 +1,50 @@
 # Anarres Lightworks
 
-Modular runtime foundation for public visual demonstrations and private engine experiments. One musical analysis stream can drive multiple independent interpretations and interchangeable output targets. No hardware control, credentials, personal configuration, recording, or upstream source is included.
+Lightworks Stage 2E connects live browser audio to actual local Music and Performance engines, then to independent virtual lighting canvases. One shared analysis stream can drive multiple compositions. Screen-native artwork is an optional experimental gallery, not the primary repertoire.
 
-## Run
+## Laptop setup
 
-Node 22+ and npm:
+Requires Node 22+, npm, a modern Chromium-family browser supporting AudioWorklet, and authorised access to the two private engine repositories. No account, database, cloud service or deployment is needed.
+
+1. Clone this repository and check out `feat/lightworks-stage2-integration`.
+2. In separate neighbouring authorised checkouts of Music and Performance, check out the following tested revisions and run each repository's normal `npm ci && npm run build`.
+
+| Engine | Verified source revision |
+|---|---|
+| Music (`annares-music`) | `62f6ca15be0de6d9fad8727a10b80b29b70ab973` |
+| Performance (`annares-performance`) | `1ee5309705b711c59cf27888cff22c4d9832543e` |
+
+3. From the Lightworks directory:
 
 ```sh
 npm ci
-npm run check
-npm test
+cp lightworks.config.example.json lightworks.local.json
+# Edit musicEntry/performanceEntry if your engine checkouts are elsewhere.
+npm run smoke:engines
 npm start
 ```
 
-Open **http://127.0.0.1:4173/**. The browser contract fixture runs without engine dependencies. It passes deterministic test DTOs through the actual scheduler; it is **not** a Music analyser or a Performance renderer. There is no audio playback. The minimal diagnostic target reports frame counts and evidence timing; the independently developed virtual-lighting and native-art modules will provide presentation surfaces.
+The local config is gitignored. Entry paths are relative to the Lightworks working directory or absolute. Revision labels are operator-declared; verify with `git rev-parse HEAD` in each authorised checkout. Optional environment overrides from Stage 1 remain supported. Engine load failures are reported in the terminal and the live lab refuses to start; no fixture substitution.
 
-### Run with the real private engines
+4. Open **http://127.0.0.1:4173/**. Choose two compositions, eligible palettes, a layout and brightness, then **Prepare engines**. Choose demo audio, a local file, microphone, browser tab or supported system audio. For tab/system capture, choose the intended surface in the browser picker and enable Share audio. Only analyse audio you have permission to use. A file or demo is the reliable fallback if the OS/browser provides no capture audio track.
+5. Pause or seek file/demo playback, switch source or stop audio to blank both canvases and reset analysis. Stop engines before changing interpretation settings. Stop engines or press Ctrl-C when finished.
 
-In separate authorised checkouts (never within a public deployment), check out these review commits, install and build each engine using its own instructions:
+The service binds to **127.0.0.1 only**, requires exact Host and same-origin JSON requests, permits one local engine session and expires it after 30 seconds idle. Do not expose it on a network. It serves only the application and explicit public static directories; it never serves the local configuration or upstream files. No recording, PCM retention, upload or provider integration. Browser-tab audio is subject to browser/OS support, permissions and content protection; no Spotify approval is implied.
 
-| Engine | Branch | Commit |
-|---|---|---|
-| Music | `integration/enhanced-musical-intelligence` | `62f6ca15be0de6d9fad8727a10b80b29b70ab973` |
-| Performance | `feat/enhanced-musical-expression-2026-12-11` | `1ee5309705b711c59cf27888cff22c4d9832543e` |
+## Tests and optional labs
 
 ```sh
-# In the Lightworks checkout; replace paths with your own local checkouts.
-export LIGHTWORKS_MUSIC_ENTRY=/path/to/annares-music/dist/src/index.js
-export LIGHTWORKS_PERFORMANCE_ENTRY=/path/to/annares-performance/dist/index.js
-export LIGHTWORKS_MUSIC_REVISION=62f6ca15be0de6d9fad8727a10b80b29b70ab973
-export LIGHTWORKS_PERFORMANCE_REVISION=1ee5309705b711c59cf27888cff22c4d9832543e
-
-npm run smoke:engines
+npm test                      # all four Stage 1 suites plus integration tests
+npm run smoke:engines          # real Music + two Performance renderers
 LIGHTWORKS_ENHANCED=1 npm run smoke:engines
-npm run smoke:service
-npm start
+npm run smoke:service          # real HTTP, loopback and origin protection
+# Optional real browser smoke, with local engines configured:
+npm install --no-save playwright
+npx playwright install chromium
+npm run build
+node tools/browser-smoke.mjs
 ```
 
-Revision labels are operator-declared, not cryptographically attested. Verify with `git rev-parse HEAD` in the corresponding private checkout. The browser lab will offer real mode, composition and eligible palette selection, Classic / Fusion / Enhanced Music configurations and Classic / Enhanced Performance interpretations. The input is a deterministic non-musical PCM test signal. Enhanced Music is only enabled on independently authorised PCM; the lab's generated input meets that prerequisite. The standalone smoke checks the real 32-point output and synchronised timestamps; it does not certify perceptual quality or physical hardware.
+Set `CHROMIUM_EXECUTABLE` for an existing compatible Chromium binary. The browser smoke uses a generated diagnostic WAV as actual local file playback and a browser-provided fake microphone device, not physical microphone hardware. It exercises real Web Audio, AudioWorklet, service, engines, paint, source changes, seek and track-ended cleanup. The explicit Stage 1 [diagnostic lab](/examples/runtime/index.html) remains separate from the live path; [native art gallery](/examples/native-art/index.html) is experimental.
 
-The reference service binds only to 127.0.0.1; it is intentionally not an internet-facing deployment. If engine modules are missing or incompatible it reports them unavailable, never silently substitutes fixtures for real output.
-
-## Boundaries
-
-- `src/contracts/`: PCM ingress, Music packet/attack envelopes, presented evidence, interpretation and output ports.
-- `src/runtime/`: orchestration, fencing, clocks, fan-out, timing and diagnostics.
-- `src/integrations/`: structural upstream module adapters, diagnostic fixture/sink and local-service client.
-- `src/app.ts`, `index.html`, `tools/`: minimal lab and optional loopback service, not the final public experience.
-
-Read [integration architecture and consolidation guide](docs/INTEGRATION.md) for clock rules, upstream research, extension points, limitations and verification.
+See [Stage 2E integration guide](docs/STAGE2E.md) for interfaces, limitations and verification; [Stage 1 architecture](docs/INTEGRATION.md) for original contract decisions and upstream review.

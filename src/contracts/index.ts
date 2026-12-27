@@ -94,6 +94,7 @@ export interface OutputFrame extends Frame {
   readonly evidence: MusicFeature;
   readonly presentationAt: number;
   readonly submittedAt: number;
+  readonly mapping?: {readonly id:string;readonly revision:string};
 }
 /** Synchronous, nonblocking handoff. Async implementations own their bounded
  * mailbox and must fence epoch/session at dispatch; never retain mutable arrays. */

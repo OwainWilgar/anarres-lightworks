@@ -1,0 +1,6 @@
+{
+  "musicEntry": "../annares-music/dist/src/index.js",
+  "performanceEntry": "../annares-performance/dist/index.js",
+  "musicRevision": "62f6ca15be0de6d9fad8727a10b80b29b70ab973",
+  "performanceRevision": "1ee5309705b711c59cf27888cff22c4d9832543e"
+}

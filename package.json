@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "check": "tsc -p tsconfig.json --noEmit",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs tests/audio/*.test.mjs tests/virtual-lighting/*.test.mjs src/outputs/native-art/*.test.mjs",
     "start": "npm run build && node tools/server.mjs",
     "smoke:engines": "npm run build && node tools/engine-smoke.mjs",
     "smoke:service": "npm run build && node tools/service-smoke.mjs"

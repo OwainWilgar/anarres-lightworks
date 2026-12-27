@@ -135,6 +135,8 @@ export class LightworksRuntime {
    * against the same presentation instant. A slow sink must not block here. */
   tick(now: number) {
     this.clock(now);
+    // A disappeared source must not retain Music history into resumed audio.
+    if (this.health === 'ready' && this.lastEnd !== null && now - this.lastEnd > this.maxAgeMs) this.reset();
     const target = now - this.delayMs;
     if (target < 0 || this.health !== 'ready') return;
     while (this.packets.length) {

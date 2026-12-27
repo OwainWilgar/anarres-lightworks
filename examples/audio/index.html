@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lightworks · Audio laboratory</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+<header><p class="brand">ANARRES / LIGHTWORKS</p><h1>Audio laboratory</h1><p>Choose an audio source, check the signal, and inspect the Music engine PCM boundary.</p></header>
+<section class="panel">
+<h2>Input source</h2>
+<div class="sources">
+<button data-source="demo">Generated test audio</button>
+<button data-source="tab">Browser tab</button>
+<button data-source="system">Desktop / system</button>
+<button data-source="microphone">Microphone</button>
+<label class="file">Local audio file<input type="file" id="file" accept="audio/*,.wav,.mp3,.flac,.ogg,.m4a"></label>
+</div>
+<p class="hint">For tab or desktop: select the intended surface and enable sharing audio in the browser picker. Only use sources you are authorised to analyse. No provider login, upload or recording.</p>
+<label>Microphone device <select id="device"><option value="">System default</option></select></label>
+<button id="refresh" class="small">Refresh devices</button>
+<div class="transport">
+<button id="play" disabled>Play</button><button id="pause" disabled>Pause</button><button id="resume" disabled>Resume audio</button><button id="stop" disabled>Stop & release</button>
+</div>
+<label class="seek">Position <input type="range" id="seek" min="0" max="1" value="0" step=".1" disabled><output id="position">—</output></label>
+<label><input type="checkbox" id="monitor" disabled> Local monitoring (headphones for mic; never loop back captured desktop/tab)</label>
+<label>Monitor volume <input type="range" id="volume" min="0" max="1" value=".65" step=".01"></label>
+</section>
+<section class="panel" aria-labelledby="signal-title">
+<div class="heading"><h2 id="signal-title">Signal monitor</h2><span id="phase" role="status">idle</span></div>
+<p id="label">No source selected.</p><p id="error" role="alert"></p>
+<div class="meter"><span>L</span><meter id="left" min="0" max="1" low=".05" high=".8" optimum=".4" value="0"></meter><output id="left-level">−∞ dBFS</output></div>
+<div class="meter"><span>R</span><meter id="right" min="0" max="1" low=".05" high=".8" optimum=".4" value="0"></meter><output id="right-level">−∞ dBFS</output></div>
+<dl id="stats"></dl>
+</section>
+<section class="panel"><h2>Browser capability check</h2><dl id="caps"></dl><p class="hint">API presence is not proof of audio availability. Desktop capture depends on browser, OS, permission and the selected surface. Generated audio and file playback are fallbacks.</p></section>
+</main>
+<script type="module" src="./main.mjs"></script>
+</body></html>

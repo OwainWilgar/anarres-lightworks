@@ -1,5 +1,7 @@
 # Runtime integration and consolidation
 
+> Historical Stage 1 architecture and upstream review. Stage 2E supersedes its browser/service limitations, transport and launch instructions; see [Stage 2E integration guide](STAGE2E.md).
+
 ## Architecture and ownership
 
 ```text
