@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const controls=['demo','tab','system','microphone','file','play','pause','seek','seekButton','stopSource','stop'];
 const enabled=v=>controls.forEach(id=>$(id).disabled=!v);
 const msg=s=>$('status').textContent=s;
-let catalogue=[],renderers=[],lastSnapshot=null,lastTransport=null,lastDiagnosticsAt=-Infinity;
+let intelligence=['classic','enhanced'],catalogue=[],renderers=[],lastSnapshot=null,lastTransport=null,lastDiagnosticsAt=-Infinity;
 const live=new LiveLightworks({
   onStatus:s=>{$('audioStatus').textContent=[s.kind,s.phase,s.signal,s.error, s.duration!==null?'Position '+s.position?.toFixed(1)+' / '+s.duration.toFixed(1):null].filter(Boolean).join(' · ');},
   onSnapshot:(s,t)=>{lastSnapshot=s;lastTransport=t;const now=performance.now();if(now-lastDiagnosticsAt>=250){lastDiagnosticsAt=now;$('diagnostics').textContent=JSON.stringify({runtime:s.diagnostics,transport:t},null,2);}},
@@ -17,7 +17,7 @@ const opts=(id,values)=>$(id).replaceChildren(...values.map(v=>new Option(v,v)))
 for(const id of ['A','B'])$('composition'+id).onchange=()=>opts('palette'+id,catalogue.find(c=>c.id===$('composition'+id).value)?.palettes??[]);
 opts('layout',layouts.map(l=>l.id));
 try{
-  const status=await live.status();catalogue=status.catalogue;
+  const status=await live.status();catalogue=status.catalogue;intelligence=status.capabilities?.intelligence??intelligence;
   if(!status.available)throw Error('Real engines not configured; see README and local server terminal.');
   for(const id of ['A','B']){opts('composition'+id,catalogue.map(c=>c.id));$('composition'+id).onchange();}
   if(catalogue.some(c=>c.id==='classic-ensemble'))$('compositionA').value='classic-ensemble';
@@ -30,7 +30,7 @@ $('prepare').onclick=async()=>{
   try{
     renderers.forEach(r=>r.dispose());renderers=[];
     const layout=layouts.find(l=>l.id===$('layout').value);
-    const sessions=['A','B'].map((id,i)=>({id,compositionId:$('composition'+id).value,paletteId:$('palette'+id).value,intelligence:i?'enhanced':'classic',brightness:Number($('brightness').value)}));
+    const sessions=['A','B'].map((id,i)=>({id,compositionId:$('composition'+id).value,paletteId:$('palette'+id).value,intelligence:intelligence[i]??'classic',brightness:Number($('brightness').value)}));
     const bindings=sessions.map(s=>{const renderer=new VirtualLightingRenderer($('canvas'+s.id),layout);renderers.push(renderer);
       return {id:s.id,layout,target:virtualLightingTarget(renderer,layout,s.compositionId)};});
     await live.prepare({delayMs:60,enhancedMusic:false,authorisedPcm:false,sessions},bindings);

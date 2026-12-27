@@ -3,3 +3,5 @@ dist/
 .env*
 *.local.json
 upstream/
+
+browser-evidence*/

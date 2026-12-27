@@ -2,12 +2,11 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {readFile} from 'node:fs/promises';
 import {defineLayout,performancePoints} from '../src/outputs/virtual-lighting/layout.mjs';
-import {createMusicAdapter, createPerformanceAdapter, listCompositions, DiagnosticTarget, LightworksRuntime} from '../dist/index.js';
+import {createMusicAdapter, DiagnosticTarget, LightworksRuntime} from '../dist/index.js';
+import {createRepertoire,PERFORMANCE_REVISIONS} from '../dist/repertoire/index.js';
 
 export const MUSIC_PIN='62f6ca15be0de6d9fad8727a10b80b29b70ab973';
-export const PERFORMANCE_PIN='1ee5309705b711c59cf27888cff22c4d9832543e';
-/** No imports or private dependencies in the public bundle. Local operator selects
- * the built entrypoints; provenance labels are expectations, not runtime SHA attestations. */
+export const PERFORMANCE_PIN=PERFORMANCE_REVISIONS.enhanced;
 export async function loadEngines(env=process.env) {
   const file=resolve(env.LIGHTWORKS_CONFIG??'lightworks.local.json');
   let local={};
@@ -21,13 +20,19 @@ export async function loadEngines(env=process.env) {
     import(pathToFileURL(resolve(env.LIGHTWORKS_PERFORMANCE_ENTRY)).href)
   ]);
   const performance=rawPerformance.default?.CreativeCompositionRenderer?rawPerformance.default:rawPerformance;
-  if(typeof music.PcmFeatureProducer!=='function' || typeof performance.CreativeCompositionRenderer!=='function' || typeof performance.SemanticColourResolver!=='function' || typeof performance.eligiblePalettes!=='function')
-    throw Error('Incompatible engine entrypoints');
-  return {music,performance,musicProvenance:env.LIGHTWORKS_MUSIC_REVISION??'local checkout (revision not attested)',
-    performanceProvenance:env.LIGHTWORKS_PERFORMANCE_REVISION??'local checkout (revision not attested)',catalogue:listCompositions(performance)};
+  if(typeof music.PcmFeatureProducer!=='function')throw Error('Incompatible Music entrypoint');
+  const musicProvenance=env.LIGHTWORKS_MUSIC_REVISION??MUSIC_PIN;
+  if(musicProvenance!==MUSIC_PIN)throw Error('Unreviewed Music revision');
+  const performanceProvenance=env.LIGHTWORKS_PERFORMANCE_REVISION??PERFORMANCE_PIN;
+  const repertoire=createRepertoire(performance,performanceProvenance);
+  const catalogue=repertoire.demoCatalogue();
+  const describe=source=>repertoire.list(source).filter(e=>e.available).map(e=>({...e,palettes:repertoire.lockedPalettesFor(source,e.id)}));
+  return {music,performance,repertoire,musicProvenance,performanceProvenance,catalogue:catalogue.map(e=>({...e,palettes:e.palettes.map(p=>p.id)})),
+    capabilities:{music:catalogue,ambient:describe('ambient'),gallery:repertoire.galleryEffects(),defaults:{music:repertoire.defaultSelection('music'),ambient:repertoire.defaultSelection('ambient')},
+      intelligence:performanceProvenance===PERFORMANCE_PIN?['classic','enhanced']:['classic']}};
 }
 export function createEngineHarness(engines, config) {
-  if(!Array.isArray(config.sessions)||!config.sessions.length||config.sessions.length>4)throw Error('Choose 1–4 sessions');
+  const {repertoire}=engines;
   if(config.delayMs!==undefined&&(!Number.isFinite(config.delayMs)||config.delayMs<0||config.delayMs>=250))throw Error('Invalid presentation delay');
   let now=0;
   let cpuAt=performance.now(),cpu=process.cpuUsage();
@@ -35,26 +40,54 @@ export function createEngineHarness(engines, config) {
   const music=createMusicAdapter(engines.music,{clock:config.clock??(()=>now),bytes:bytes=>Buffer.from(bytes),strategy:config.strategy,
     enhanced:config.enhancedMusic===true,authorisedPcm:config.authorisedPcm===true,provenance:engines.musicProvenance});
   const runtime=new LightworksRuntime(music,{delayMs:config.delayMs??60});
-  const targets=new Map();
-  const mappings=new Map();
-  // Disposable, normalised geometry for integration tests only. Not a layout subsystem.
+  const sessions=new Map();
   const points=Array.from({length:32},(_,i)=>({x:(i%8)/7,y:Math.floor(i/8)/3}));
-  try{
-    for(const spec of config.sessions){
-      if(spec.maxFps!==undefined&&(!Number.isFinite(spec.maxFps)||spec.maxFps<=0||spec.maxFps>30))throw Error('Invalid service interpretation FPS (maximum 30)');
-      const target=new DiagnosticTarget();
-      const layout=spec.layout===undefined?null:defineLayout(spec.layout);
-      if(layout&&layout.points.length>1000)throw Error('Local service supports up to 1000 points per session');
-      const geometry=layout?performancePoints(layout):points;
-      if(layout)mappings.set(spec.id,{id:layout.id,revision:layout.revision});
-      runtime.addSession({id:spec.id,performance:createPerformanceAdapter(engines.performance,spec,geometry,engines.performanceProvenance),target,maxFps:spec.maxFps??30});
-      targets.set(spec.id,target);
+  function prepare(spec){
+    if(typeof spec.id!=='string'||!spec.id||spec.id.length>100)throw Error('Invalid interpretation ID');
+    const maxFps=spec.maxFps??30;
+    if(!Number.isFinite(maxFps)||maxFps<=0||maxFps>30)throw Error('Invalid service interpretation FPS (maximum 30)');
+    const layout=spec.layout===undefined?null:defineLayout(spec.layout);
+    if(layout&&layout.points.length>1000)throw Error('Local service supports up to 1000 points per session');
+    const geometry=layout?performancePoints(layout):points;
+    const target=new DiagnosticTarget();
+    let adapter,ambient;
+    if(spec.gallery)ambient=repertoire.createGallerySession(spec.gallery,geometry);
+    else {
+      const {id,layout,maxFps,revision,selection,...legacy}=spec;
+      const selected=selection??repertoire.fromDemoConfig(legacy);
+      if(selected.source==='ambient')ambient=repertoire.createAmbientSession(selected,geometry);
+      else adapter=repertoire.createMusicSession(selected,geometry);
     }
-  }catch(e){runtime.close();throw e;}
+    return {spec,target,adapter,ambient,maxFps,mapping:layout?{id:layout.id,revision:layout.revision}:undefined,frames:0,next:-Infinity,recent:[],error:null};
+  }
+  function configure(specs){
+    if(!Array.isArray(specs)||!specs.length||specs.length>4||new Set(specs.map(s=>s.id)).size!==specs.length)throw Error('Choose 1–4 unique sessions');
+    // Validate and construct every changed session before touching running ones.
+    const next=new Map(specs.map(spec=>{
+      const old=sessions.get(spec.id);
+      return [spec.id,old&&JSON.stringify(old.spec)===JSON.stringify(spec)?old:prepare(spec)];
+    }));
+    for(const [id,old] of sessions)if(next.get(id)!==old){if(old.adapter)runtime.removeSession(id);old.target.clear();}
+    for(const [id,s] of next)if(sessions.get(id)!==s&&s.adapter)runtime.addSession({id,performance:s.adapter,target:s.target,maxFps:s.maxFps});
+    sessions.clear();for(const [id,s] of next)sessions.set(id,s);
+  }
+  try{configure(config.sessions);}catch(e){runtime.close();throw e;}
+  function paintAmbient(at){
+    for(const [id,s] of sessions)if(s.ambient&&!s.error&&at>=s.next){
+      s.next=at+1000/s.maxFps;
+      try{
+        const frame=s.ambient.paint(at);
+        s.target.submit({...frame,sessionId:id,epoch:runtime.diagnostics().epoch,evidenceAt:at,presentationAt:at,submittedAt:at,source:'ambient'});
+        s.frames++;s.recent=s.recent.filter(t=>t>=at-1000);s.recent.push(at);
+      }catch(e){s.error=e.message;s.target.clear();}
+    }
+  }
   return {
+    configure,
     ingest(bytes,readEndMs,receivedAt,streamId='harness',firstFrame){now=receivedAt;runtime.ingest({bytes,readEndMs,streamId,firstFrame},now);},
-    tick(at){now=at;runtime.tick(now);return this.snapshot();},
-    snapshot(){return {diagnostics:{...runtime.diagnostics(),resources:resources()},outputs:[...targets.values()].map(t=>t.summary(config.compactOutputSummaries!==true)),frames:[...targets.entries()].map(([id,t])=>t.frame?{...t.frame,mapping:mappings.get(id)}:null)};},
-    reset(){runtime.reset();},close(){runtime.close();}
+    tick(at){now=at;runtime.tick(now);paintAmbient(now);return this.snapshot();},
+    snapshot(){const diagnostics=runtime.diagnostics();return {diagnostics:{...diagnostics,sessions:[...diagnostics.sessions,...[...sessions].filter(([,s])=>s.ambient).map(([id,s])=>({id,source:'ambient',frames:s.frames,fps:s.recent.filter(t=>t>=now-1000).length,errors:s.error?1:0,lastError:s.error,cleared:!s.target.frame}))],resources:resources()},outputs:[...sessions.values()].map(s=>s.target.summary(config.compactOutputSummaries!==true)),frames:[...sessions.values()].map(s=>{const f=s.target.frame;if(!f)return null;const payload=config.displayOnly===true?{sessionId:f.sessionId,epoch:f.epoch,pixels:f.pixels,evidenceAt:f.evidenceAt,presentationAt:f.presentationAt,submittedAt:f.submittedAt,source:f.source,metadata:{compositionId:f.metadata?.compositionId,paletteId:f.metadata?.paletteId,recipeId:f.metadata?.recipeId}}:f;return {...payload,mapping:s.mapping,revision:s.spec.revision};})};},
+    reset(){runtime.reset();for(const s of sessions.values())if(s.ambient){s.ambient.reset();s.target.clear();s.next=-Infinity;s.error=null;s.recent=[];}},
+    close(){runtime.close();for(const s of sessions.values())s.target.clear();sessions.clear();}
   };
 }

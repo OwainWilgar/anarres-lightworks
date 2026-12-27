@@ -14,6 +14,7 @@ export interface LiveLayout {
 export interface LiveBinding {
   readonly id:string;
   readonly layout:LiveLayout;
+  readonly revision?:number|string;
   readonly target:OutputTarget;
 }
 export interface LiveTransport {
@@ -32,6 +33,7 @@ export class LiveLightworks {
   fence():void;
   status():Promise<ServiceStatus>;
   prepare(config:ServiceConfig,bindings:readonly LiveBinding[]):Promise<void>;
+  configure(config:ServiceConfig,bindings:readonly LiveBinding[]):Promise<void>;
   startSource(spec:AudioSource,options?:{authorisedPcm?:boolean}):Promise<boolean>;
   play():Promise<boolean>;
   pause():void;

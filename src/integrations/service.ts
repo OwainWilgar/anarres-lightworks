@@ -1,3 +1,4 @@
+import type { Selection, GallerySelection, Entry, Palette, ColourTreatment } from '../repertoire/index.js';
 import type { CaptureChunk, InterpretationConfig, OutputFrame } from '../contracts/index.js';
 
 export interface ServiceConfig {
@@ -7,18 +8,23 @@ export interface ServiceConfig {
   delayMs: number;
   /** Keep counts/timing in summaries without duplicating full score/palette in frames. */
   compactOutputSummaries?:boolean;
-  sessions: readonly (InterpretationConfig & {id:string;layout?:unknown;maxFps?:number})[];
+  /** Virtual-lighting demo only: omit score and full analysis/palette data. */
+  displayOnly?:boolean;
+  sessions: readonly ((InterpretationConfig | {selection:Selection} | {gallery:GallerySelection}) & {id:string;layout?:unknown;maxFps?:number;revision?:number|string})[];
 }
+/** Display-only and ambient frames intentionally omit musical evidence. */
+export type ServiceFrame = Omit<OutputFrame,'evidence'> & {evidence?:OutputFrame['evidence'];source?:'ambient';revision?:number|string};
 export interface ServiceSnapshot {
   serviceNow?:number;
   transportReset?:boolean;
   diagnostics: unknown;
   outputs: unknown[];
-  frames: (OutputFrame|null)[];
+  frames: (ServiceFrame|null)[];
 }
 export interface ServiceStatus {
   available:boolean;
   catalogue:{id:string;palettes:string[]}[];
+  capabilities?:{music:Entry[];ambient:Entry[];gallery:{id:string;name:string;standalone:boolean}[];defaults:{music:Selection;ambient:Selection};intelligence:('classic'|'enhanced')[]}|null;
   revisions?:{music:string;performance:string}|null;
 }
 /** Reference loopback protocol. All calls should be awaited in order. Transport
@@ -62,12 +68,15 @@ export class ServiceRuntimeClient {
     return this.call<ServiceSnapshot>('step',{token:this.token,now,chunks:chunks.map(c=>({streamId:c.streamId,readEndMs:c.readEndMs,firstFrame:c.firstFrame,
       pcm:encodePcm(c.bytes)}))});
   }
+  async configure(sessions:ServiceConfig['sessions']){if(!this.token)throw Error('Start service session first');await this.call('configure',{token:this.token,sessions});}
+  async palettes(source:'music'|'ambient',compositionId:string,treatment:ColourTreatment){return (await this.call<{palettes:Palette[]}>('palettes',{source,compositionId,treatment})).palettes;}
+  async validate(selection:Selection){return this.call('validate',{selection});}
   async reset(){if(this.token)await this.call('reset',{token:this.token});}
   async stop(){if(this.token){const token=this.token;this.token=null;await this.call('stop',{token});}}
 }
 
 // Compact base64 PCM; tagged numeric typed arrays preserve engine evidence across JSON.
-function encodePcm(bytes:Uint8Array){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s);}
+function encodePcm(bytes:Uint8Array){return btoa(String.fromCharCode(...bytes));}
 const numericArrays={Uint8Array,Uint8ClampedArray,Int8Array,Uint16Array,Int16Array,Uint32Array,Int32Array,Float32Array,Float64Array};
 function reviveEngineArrays(_key:string,value:any):unknown{
     if(value&&typeof value==='object'&&Object.hasOwn(numericArrays,value.$lightworksArray)&&Array.isArray(value.data)){

@@ -8,7 +8,7 @@ const rgb = c=>'rgb('+c.join(',')+')';
 const rgba = (c,a)=>'rgba('+c.join(',')+','+a+')';
 const dot=(ctx,x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();};
 export function paint(ctx,w,h,layout,frame,options={}) {
-  const {mode='perceptual',glow=1,geometry=false,ids=false,selected=-1,white=DEFAULT_WHITE}=options;
+  const {mode='perceptual',glow=1,exposure=1,geometry=false,ids=false,selected=-1,white=DEFAULT_WHITE}=options;
   const neutral=mode==='technical',p=project(layout,w,h),points=p.points;
   const pitch=Math.sqrt(p.width*p.height/points.length),r=Math.max(1.25,Math.min(5.5,pitch*.13));
   ctx.save();ctx.globalCompositeOperation='source-over';ctx.fillStyle=neutral?'#10151a':'#090b10';ctx.fillRect(0,0,w,h);
@@ -23,7 +23,7 @@ export function paint(ctx,w,h,layout,frame,options={}) {
     for(let i=1;i<points.length;i++){if(layout.points[i].group!==layout.points[i-1].group)continue;
       ctx.beginPath();ctx.moveTo(points[i-1].x,points[i-1].y);ctx.lineTo(points[i].x,points[i].y);ctx.stroke();}
   }
-  const colours=frame?.pixels.map(pixel=>{const c=displayRGB(pixel,white);return neutral?c:perceptualRGB(c);})??points.map(()=>[0,0,0]);
+  const colours=frame?.pixels.map(pixel=>{const c=displayRGB(pixel,white);if(neutral)return c;const viewed=perceptualRGB(c),peak=Math.max(...viewed);const gain=peak?Math.min(255/peak,Math.max(.25,Math.min(4,exposure))):1;return viewed.map(v=>Math.round(v*gain));})??points.map(()=>[0,0,0]);
   if(!neutral&&glow>0){
     ctx.globalCompositeOperation='lighter';
     // Bounded halo footprint; no temporal interpolation, colour correction or fictitious points.

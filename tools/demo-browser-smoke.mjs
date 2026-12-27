@@ -13,7 +13,7 @@ try{
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE,headless:true,args:['--autoplay-policy=no-user-gesture-required']});
   const page=await browser.newPage({viewport:{width:1200,height:800}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(base+'/examples/stage2-demo/');await page.click('#experiment');await page.click('summary');
+  await page.goto(base+'/examples/stage2-demo/');await page.click('#experiment');await page.click('#experiment-tools summary');
   await page.click('#audio-source');await page.getByRole('button',{name:/Generated demo audio/}).click();
   const lit=layout=>page.waitForFunction(id=>{try{const d=JSON.parse(document.querySelector('#diagnostics').textContent);return d.runtime.servicePhase==='ready'&&d.runtime.sessions?.length===2&&d.runtime.sessions.every(s=>s.frames>3&&!s.cleared&&!s.errors)&&d.panels.every(p=>p.layout===id);}catch{return false;}},layout,{timeout:20000});
   await lit('wall');console.log('Wall:',await page.locator('#diagnostics').textContent());

@@ -56,7 +56,7 @@ export class LiveLightworks {
       this.clearTarget(id);
     }
     if(this.queue.length&&now-this.queue[0].readEndMs>150){this.transportDrops+=this.queue.length;this.fence();}
-    if(this.job)return;
+    if(this.job||this.reconfiguring)return;
     const generation=this.generation;
     this.job=this.step(generation).catch(e=>{
       this.running=false;clearInterval(this.timer);this.stopSource();this.onError(e);
@@ -73,7 +73,7 @@ export class LiveLightworks {
     for(const frame of snapshot.frames){
       if(!frame)continue;
       const binding=this.targets.get(frame.sessionId);
-      if(!binding||this.targetErrors.has(frame.sessionId))continue;
+      if(!binding||this.targetErrors.has(frame.sessionId)||binding.revision!==undefined&&frame.revision!==binding.revision)continue;
       if(binding.layout&&(frame.mapping?.id!==binding.layout.id||frame.mapping?.revision!==binding.layout.revision)){this.clearTarget(frame.sessionId);this.targetErrors.set(frame.sessionId,'Output mapping mismatch');continue;}
       if(now+this.client.clockUncertaintyMs-frame.evidenceAt>250||frame.submittedAt>now+this.client.clockUncertaintyMs+5)continue;
       const previous=this.lastFrame.get(frame.sessionId);
@@ -86,6 +86,21 @@ export class LiveLightworks {
     }
     this.onSnapshot(snapshot,{transportDrops:this.transportDrops,clockUncertaintyMs:this.client.clockUncertaintyMs,
       queued:this.queue.length,targetErrors:Object.fromEntries(this.targetErrors),evidenceToBrowserMs:[...this.lastFrame.values()].map(f=>Math.max(0,now-f.evidenceAt))});
+  }
+  /** Serialize against PCM ingress without replacing Music or unaffected targets. */
+  async configure(config,bindings){
+    if(!this.running||this.reconfiguring)throw Error('Engine session not ready');
+    this.reconfiguring=true;
+    try{
+      await this.job;
+      if(!this.running)throw Error('Engine session stopped');
+      const next=new Map(bindings.map(b=>[b.id,b]));
+      await this.client.configure(config.sessions.map(s=>({...s,layout:next.get(s.id).layout})));
+      for(const [id,b] of this.targets)if(next.get(id)?.revision!==b.revision||!next.has(id)){
+        this.clearTarget(id);this.targetErrors.delete(id);
+      }
+      this.targets=next;
+    }finally{this.reconfiguring=false;}
   }
   async stop(){
     if(this.preparing)await this.preparing.catch(()=>{});

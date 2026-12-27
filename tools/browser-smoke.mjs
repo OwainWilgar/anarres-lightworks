@@ -26,7 +26,7 @@ try{
   console.log('Chromium:',browser.version());
   const page=await browser.newPage({viewport:{width:1100,height:850},permissions:['microphone']});
   const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));
-  await page.goto(base);await page.click('#prepare');await page.click('#demo');
+  await page.goto(base+'/examples/live-lab/');await page.click('#prepare');await page.click('#demo');
   const lit=()=>page.waitForFunction(()=>window.lightworksLab.snapshot?.frames.every(f=>f?.pixels.length===250)&&window.lightworksLab.renderers.every(r=>r.frame),{},{timeout:12000});
   const clear=()=>page.waitForFunction(()=>window.lightworksLab.snapshot?.frames.every(f=>!f)&&window.lightworksLab.renderers.every(r=>!r.frame),{},{timeout:8000});
   const report=()=>page.evaluate(()=>{const l=window.lightworksLab,s=l.snapshot;return {audio:l.live.audio.status,diagnostics:s?.diagnostics,transport:l.transport,frames:s?.frames.map(f=>f&&({id:f.sessionId,evidenceAt:f.evidenceAt,pixelCount:f.pixels.length,peak:Math.max(...f.pixels.flat())})),paintMs:l.renderers.map(r=>r.lastPaintMs),browserJsHeapBytes:performance.memory?.usedJSHeapSize??null};});

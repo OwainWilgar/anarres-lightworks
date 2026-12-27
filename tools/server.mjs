@@ -25,7 +25,7 @@ const server=createServer(async(req,res)=>{
   const url=new URL(req.url,'http://'+expected);
   try{
     if(req.method==='GET'&&url.pathname==='/api/status'){
-      reply(res,200,{available:!!engines,catalogue:engines?.catalogue??[],revisions:engines?{music:engines.musicProvenance,performance:engines.performanceProvenance}:null});return;
+      reply(res,200,{available:!!engines,catalogue:engines?.catalogue??[],capabilities:engines?.capabilities??null,revisions:engines?{music:engines.musicProvenance,performance:engines.performanceProvenance}:null});return;
     }
     if(url.pathname.startsWith('/api/')){
       if(req.method!=='POST'||req.headers.origin!=='http://'+expected||!req.headers['content-type']?.startsWith('application/json')){
@@ -33,6 +33,14 @@ const server=createServer(async(req,res)=>{
       }
       if(!engines){reply(res,503,{error:'Real engines unavailable; configure lightworks.local.json and restart the service'});return;}
       const data=await body(req);
+      if(url.pathname==='/api/palettes'){
+        const palettes=engines.repertoire.lockedPalettesFor(data.source,data.compositionId,data.treatment);
+        reply(res,200,{palettes});return;
+      }
+      if(url.pathname==='/api/validate'){
+        try{reply(res,200,engines.repertoire.validateSelection(data.selection));}
+        catch(e){const detail=String(e.message??'Invalid selection');reply(res,400,{error:detail.includes('/')||detail.includes('\\')?'Selection incompatible; see local server terminal':detail.slice(0,180)});}return;
+      }
       if(url.pathname==='/api/session'){
         if(active){reply(res,409,{error:'Another local session is active; stop it or wait for 30s idle expiry'});return;}
         const origin=performance.now();
@@ -42,6 +50,7 @@ const server=createServer(async(req,res)=>{
       }
       if(!active||data.token!==active.token){reply(res,409,{error:'No matching active session'});return;}
       active.lastRequest=performance.now();
+      if(url.pathname==='/api/configure'){active.harness.configure(data.sessions);reply(res,200,{ok:true});return;}
       if(url.pathname==='/api/clock'){reply(res,200,{serviceNow:performance.now()-active.origin});return;}
       if(url.pathname==='/api/stop'){close();reply(res,200,{ok:true});return;}
       if(url.pathname==='/api/reset'){active.harness.reset();reply(res,200,{ok:true});return;}
@@ -53,15 +62,15 @@ const server=createServer(async(req,res)=>{
         for(const c of data.chunks){
           if(typeof c.pcm==='string'){
             if(c.pcm.length>43692||!/^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(c.pcm))throw Error('Invalid PCM encoding');
-            c.bytes=Array.from(Buffer.from(c.pcm,'base64'));
+            c.bytes=Buffer.from(c.pcm,'base64');
           }
-          if(!Array.isArray(c.bytes)||c.bytes.length>32768||!c.bytes.length||c.bytes.length%4!==0||
-            !c.bytes.every(b=>Number.isInteger(b)&&b>=0&&b<=255)||typeof c.streamId!=='string'||!c.streamId||c.streamId.length>120||
+          if((!Array.isArray(c.bytes)&&!Buffer.isBuffer(c.bytes))||c.bytes.length>32768||!c.bytes.length||c.bytes.length%4!==0||
+            (!Buffer.isBuffer(c.bytes)&&!c.bytes.every(b=>Number.isInteger(b)&&b>=0&&b<=255))||typeof c.streamId!=='string'||!c.streamId||c.streamId.length>120||
             (c.firstFrame!==undefined&&(!Number.isSafeInteger(c.firstFrame)||c.firstFrame<0))||
             !Number.isFinite(c.readEndMs)||c.readEndMs>now||c.readEndMs<c.bytes.length/192)throw Error('Invalid capture chunk');
         }
         if(data.chunks.some(c=>now-c.readEndMs>200)){active.harness.reset();reply(res,200,{...active.harness.snapshot(),serviceNow:now,transportReset:true});return;}
-        for(const c of data.chunks)active.harness.ingest(Uint8Array.from(c.bytes),c.readEndMs,now,c.streamId,c.firstFrame);
+        for(const c of data.chunks)active.harness.ingest(Buffer.isBuffer(c.bytes)?c.bytes:Uint8Array.from(c.bytes),c.readEndMs,now,c.streamId,c.firstFrame);
         reply(res,200,{...active.harness.tick(now),serviceNow:performance.now()-active.origin});return;
       }
       reply(res,404,{error:'Unknown service route'});return;
@@ -77,7 +86,7 @@ const server=createServer(async(req,res)=>{
     const content=await readFile(actual).catch(e=>{if(e.code==='ENOENT'||e.code==='EISDIR')return null;throw e;});
     if(!content){reply(res,404,{error:'Not found'});return;}
     res.writeHead(200,{'Content-Type':path.endsWith('.html')?'text/html; charset=utf-8':path.endsWith('.css')?'text/css':path.endsWith('.json')?'application/json':path.endsWith('.png')?'image/png':path.endsWith('.jpg')?'image/jpeg':'text/javascript; charset=utf-8',
-      'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'"});
+      'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; frame-ancestors 'none'"});
     res.end(content);
   }catch(e){
     // Do not leak local paths, stack traces, credentials or raw PCM to the browser.

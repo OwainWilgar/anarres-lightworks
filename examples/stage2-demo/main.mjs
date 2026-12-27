@@ -6,6 +6,6 @@ try{
   await mountDemo(root,{backend,nativeGallery:true});
 }catch(error){
   const message=document.createElement('p');message.textContent=error.message;
-  const link=document.createElement('a');link.href='/';link.textContent='Open Stage 2E integration lab';
+  const link=document.createElement('a');link.href='/examples/live-lab/';link.textContent='Open integration lab';
   root.replaceChildren(message,link);
 }

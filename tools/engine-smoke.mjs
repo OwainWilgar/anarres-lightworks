@@ -4,7 +4,7 @@ const engines=await loadEngines();
 const composition=engines.catalogue.find(c=>c.id==='classic-ensemble')??engines.catalogue[0];
 assert.ok(composition);
 const harness=createEngineHarness(engines,{strategy:'fusion',enhancedMusic:process.env.LIGHTWORKS_ENHANCED==='1',
-  authorisedPcm:true,sessions:['classic','enhanced'].map(intelligence=>({id:intelligence,compositionId:composition.id,intelligence,brightness:55}))});
+  authorisedPcm:true,sessions:engines.capabilities.intelligence.concat(engines.capabilities.intelligence.length===1?['classic']:[]).map((intelligence,i)=>({id:'interpretation-'+i,compositionId:composition.id,intelligence,brightness:55}))});
 try{
   // Deterministic non-musical broadband test signal, not a recorded track or engine fixture.
   let sample=0, seed=123;
