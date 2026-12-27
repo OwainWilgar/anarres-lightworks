@@ -53,7 +53,7 @@ export function createEngineHarness(engines, config) {
   return {
     ingest(bytes,readEndMs,receivedAt,streamId='harness',firstFrame){now=receivedAt;runtime.ingest({bytes,readEndMs,streamId,firstFrame},now);},
     tick(at){now=at;runtime.tick(now);return this.snapshot();},
-    snapshot(){return {diagnostics:{...runtime.diagnostics(),resources:resources()},outputs:[...targets.values()].map(t=>t.summary()),frames:[...targets.entries()].map(([id,t])=>t.frame?{...t.frame,mapping:mappings.get(id)}:null)};},
+    snapshot(){return {diagnostics:{...runtime.diagnostics(),resources:resources()},outputs:[...targets.values()].map(t=>t.summary(config.compactOutputSummaries!==true)),frames:[...targets.entries()].map(([id,t])=>t.frame?{...t.frame,mapping:mappings.get(id)}:null)};},
     reset(){runtime.reset();},close(){runtime.close();}
   };
 }

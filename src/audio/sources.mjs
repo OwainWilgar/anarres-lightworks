@@ -61,6 +61,7 @@ export async function audioInputs() {
 export function describeError(error) {
   const hints = {NotAllowedError: 'Permission denied or picker cancelled. Retry from a user click.',
     NotFoundError: 'No matching input device or capture surface.',
+    NotSupportedError: 'This browser or context does not support the selected capture. Try a supported headed browser or a local file.',
     NotReadableError: 'The selected input is unavailable or blocked by the operating system.',
     InvalidStateError: 'Capture needs an active, focused page and a fresh user gesture.',
     OverconstrainedError: 'The selected device no longer meets the input constraints.',

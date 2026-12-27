@@ -24,10 +24,10 @@ export class DiagnosticTarget implements OutputTarget {
   submit(frame:OutputFrame){this.current=structuredClone(frame);}
   clear(){this.current=null;}
   get frame(){return this.current;}
-  summary(){
+  summary(details=true){
     const f=this.current;
     if(!f)return null;
     return {sessionId:f.sessionId,epoch:f.epoch,evidenceAt:f.evidenceAt,presentationAt:f.presentationAt,
-      pixelCount:f.pixels?.length??0,peak:f.pixels?.reduce((max,p)=>Math.max(max,...p),0)??null,metadata:f.metadata,score:f.score};
+      pixelCount:f.pixels?.length??0,peak:f.pixels?.reduce((max,p)=>Math.max(max,...p),0)??null,...(details?{metadata:f.metadata,score:f.score}:{})};
   }
 }

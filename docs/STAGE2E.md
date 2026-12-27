@@ -76,3 +76,20 @@ A service session supports 1–4 interpretations, up to 1,000 ordered virtual po
 - Tab capture was attempted with a second browser tab playing the authorised local diagnostic audio. The headless browser returned `Not supported`; no captured PCM and no lit output were correctly reported. Actual browser-tab capture, OS system audio and Spotify Web Player capture require a supported headed browser/user-selected share surface; no attempt was made to circumvent DRM, authenticate to Spotify or test protected content. No provider approval claimed.
 
 See README for launch and test commands. The reference service is intentionally not a production/public deployment.
+
+### Recorded integration run (26–27 December 2026)
+
+Final revision verification: 53 tests passed, real-engine smokes passed in classic and Enhanced Music worker modes, and service smoke passed. A missing config produced `available:false` with a clear terminal error; local configuration returned HTTP 404. Chromium 158.0.8127.0 ran the browser smoke with `LIGHTWORKS_BROWSER_SUSTAIN_MS=60000` and the original generated diagnostic WAV.
+
+| Observation | Final headless run |
+|---|---|
+| Concurrent mapped compositions | Classic Ensemble (classic) and Horizon (enhanced), 250 pixels each, independent palettes |
+| File replay after seek | 60 seconds, 2,772 admitted Music features cumulatively; 1,170 frames per interpretation cumulatively |
+| Errors | Zero invalid evidence, zero Music analysis errors, zero Performance/target errors |
+| Responsiveness | 25 fps per session at the end of the file phase; 585 missed paint slots cumulatively; 35 acquisition drops in file phase and 48 transport blocks dropped cumulatively |
+| Timing | ~66 ms evidence-to-service submission; ~94 ms evidence-to-browser at the file checkpoint; 4.5 ms clock uncertainty; ~1–2 ms canvas draw CPU at that checkpoint |
+| Resources | Node RSS ~167 MB, sampled interval CPU ~9% of one core at the file checkpoint (other intervals higher); browser JS heap estimate ~13 MB, not total browser memory |
+
+The earlier lightly loaded short browser run reached ~30 fps, with ~77 ms evidence-to-browser and no transport drops. The minute run did **not** sustain 30 fps in the constrained headless environment. Bounded drops and resets prevented stale visual replay; a headed laptop run and performance profiling remain needed. The lab now updates textual diagnostics at 4 Hz and avoids duplicated score/palette data in service summary objects while retaining full frame data.
+
+A second attempt to obtain the full Playwright Chromium distribution failed due to a CDN download connection reset. The actual browser-tab attempt used the working headless Chromium build, not a mocked display API; its unsupported capture result is documented above. Physical microphone and system audio remain unverified.

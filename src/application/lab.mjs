@@ -5,10 +5,10 @@ const $=id=>document.getElementById(id);
 const controls=['demo','tab','system','microphone','file','play','pause','seek','seekButton','stopSource','stop'];
 const enabled=v=>controls.forEach(id=>$(id).disabled=!v);
 const msg=s=>$('status').textContent=s;
-let catalogue=[],renderers=[],lastSnapshot=null,lastTransport=null;
+let catalogue=[],renderers=[],lastSnapshot=null,lastTransport=null,lastDiagnosticsAt=-Infinity;
 const live=new LiveLightworks({
   onStatus:s=>{$('audioStatus').textContent=[s.kind,s.phase,s.signal,s.error, s.duration!==null?'Position '+s.position?.toFixed(1)+' / '+s.duration.toFixed(1):null].filter(Boolean).join(' · ');},
-  onSnapshot:(s,t)=>{lastSnapshot=s;lastTransport=t;$('diagnostics').textContent=JSON.stringify({runtime:s.diagnostics,transport:t},null,2);},
+  onSnapshot:(s,t)=>{lastSnapshot=s;lastTransport=t;const now=performance.now();if(now-lastDiagnosticsAt>=250){lastDiagnosticsAt=now;$('diagnostics').textContent=JSON.stringify({runtime:s.diagnostics,transport:t},null,2);}},
   onError:e=>{msg('Engine session stopped: '+e.message);enabled(false);$('configuration').disabled=false;}
 });
 // Local integration evidence; no PCM or engine data is persisted.

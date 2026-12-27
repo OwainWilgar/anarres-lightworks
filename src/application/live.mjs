@@ -23,7 +23,7 @@ export class LiveLightworks {
     const sessions=config.sessions.map(s=>({...s,layout:this.targets.get(s.id).layout}));
     this.enhancedMusic=config.enhancedMusic===true;
     this.transportDrops=0;
-    this.preparing=this.client.start({...config,sessions});
+    this.preparing=this.client.start({compactOutputSummaries:true,...config,sessions});
     try{await this.preparing;this.running=true;this.fence();this.timer=setInterval(()=>this.pump(),25);}
     finally{this.preparing=null;}
   }

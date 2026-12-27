@@ -7,9 +7,9 @@ const root=resolve(import.meta.dirname,'..');
 const port=Number(process.env.PORT??4173);
 let engines=null;
 try{engines=await loadEngines();console.log('Local engine modules loaded');}
-catch(e){console.error('Real engines unavailable:',e.message,'— see README.');}
+catch(e){console.error('Real engines unavailable:',e.message);}
 let active=null;
-const reply=(res,status,body)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(body,(_key,v)=>ArrayBuffer.isView(v)&&!(v instanceof DataView)?{$lightworksArray:v.constructor.name,data:Array.from(v)}:v));};
+const reply=(res,status,body)=>{const json=JSON.stringify(body,(_key,v)=>ArrayBuffer.isView(v)&&!(v instanceof DataView)?{$lightworksArray:v.constructor.name,data:Array.from(v)}:v);res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(json);};
 const close=()=>{active?.harness.close();active=null;};
 const body=async req=>{
   let size=0,parts=[];

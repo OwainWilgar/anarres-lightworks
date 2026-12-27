@@ -5,6 +5,8 @@ export interface ServiceConfig {
   enhancedMusic: boolean;
   authorisedPcm: boolean;
   delayMs: number;
+  /** Keep counts/timing in summaries without duplicating full score/palette in frames. */
+  compactOutputSummaries?:boolean;
   sessions: readonly (InterpretationConfig & {id:string;layout?:unknown})[];
 }
 export interface ServiceSnapshot {
