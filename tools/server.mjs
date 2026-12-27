@@ -67,7 +67,7 @@ const server=createServer(async(req,res)=>{
       reply(res,404,{error:'Unknown service route'});return;
     }
     if(req.method!=='GET'){reply(res,405,{error:'Method not allowed'});return;}
-    const path=url.pathname==='/'?resolve(root,'index.html'):resolve(root,'.'+url.pathname);
+    const path=url.pathname==='/'?resolve(root,'index.html'):resolve(root,'.'+url.pathname+(url.pathname.endsWith('/')?'index.html':''));
     const publicDirs=['dist','src/audio','src/outputs','src/application','src/demo','src/repertoire','examples'].map(p=>resolve(root,p)+sep);
     if(path!==resolve(root,'index.html')&&(!publicDirs.some(p=>path.startsWith(p))||!/\.(js|mjs|html|css|json|png|jpg)$/.test(path))){
       reply(res,404,{error:'Not found'});return;

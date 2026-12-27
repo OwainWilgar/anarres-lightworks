@@ -25,8 +25,11 @@ export interface LiveTransport {
 }
 export class LiveLightworks {
   constructor(options?:{client?:ServiceRuntimeClient;onStatus?:(status:AudioStatus)=>void;
-    onSnapshot?:(snapshot:ServiceSnapshot,transport:LiveTransport)=>void;onError?:(error:Error)=>void});
-  readonly audio:BrowserAudio;
+    onSnapshot?:(snapshot:ServiceSnapshot,transport:LiveTransport)=>void;onError?:(error:Error)=>void;externalAudio?:boolean});
+  readonly audio:BrowserAudio|null;
+  /** External capture host supplies the existing PcmBlock envelope. */
+  ingest(block:import('../audio/index.mjs').PcmBlock):void;
+  fence():void;
   status():Promise<ServiceStatus>;
   prepare(config:ServiceConfig,bindings:readonly LiveBinding[]):Promise<void>;
   startSource(spec:AudioSource,options?:{authorisedPcm?:boolean}):Promise<boolean>;

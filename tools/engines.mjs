@@ -41,12 +41,13 @@ export function createEngineHarness(engines, config) {
   const points=Array.from({length:32},(_,i)=>({x:(i%8)/7,y:Math.floor(i/8)/3}));
   try{
     for(const spec of config.sessions){
+      if(spec.maxFps!==undefined&&(!Number.isFinite(spec.maxFps)||spec.maxFps<=0||spec.maxFps>30))throw Error('Invalid service interpretation FPS (maximum 30)');
       const target=new DiagnosticTarget();
       const layout=spec.layout===undefined?null:defineLayout(spec.layout);
       if(layout&&layout.points.length>1000)throw Error('Local service supports up to 1000 points per session');
       const geometry=layout?performancePoints(layout):points;
       if(layout)mappings.set(spec.id,{id:layout.id,revision:layout.revision});
-      runtime.addSession({id:spec.id,performance:createPerformanceAdapter(engines.performance,spec,geometry,engines.performanceProvenance),target,maxFps:30});
+      runtime.addSession({id:spec.id,performance:createPerformanceAdapter(engines.performance,spec,geometry,engines.performanceProvenance),target,maxFps:spec.maxFps??30});
       targets.set(spec.id,target);
     }
   }catch(e){runtime.close();throw e;}

@@ -10,7 +10,7 @@ The two selected December engine commits already satisfy the actual contracts an
 
 ## Application API for Stage 2F and 2G
 
-No files under `src/repertoire/` or `src/demo/` were edited. The corresponding remote branches were not visible at the time of integration; check their contracts when they arrive. The stable integration entry is `src/application/live.mjs` (declarations alongside). Build Lightworks first. The existing `dist/index.js` contracts, adapters, and service client remain available.
+No files under `src/repertoire/` or `src/demo/` were edited. Stage 2G appeared during integration and was reviewed at `20e8bcec2648b5c03731e81e7706f8f0b1ed0774`; Stage 2F was not yet visible at final review. The stable integration entry is `src/application/live.mjs` (declarations alongside). Build Lightworks first. The existing `dist/index.js` contracts, adapters, and service client remain available.
 
 ```js
 import {LiveLightworks} from '/src/application/live.mjs';
@@ -55,9 +55,27 @@ renderers.forEach(r => r.dispose());
 
 **Stage 2F**: Use `status.catalogue` as the source of real composition IDs and palette eligibility rather than re-implementing interpretations. Each session accepts `compositionId`, optional `paletteId`, `intelligence` (classic/enhanced), `brightness` (1–100), optional `energy` and `movement` (-1 to +1). Keep repertoire selection independent of audio and rendering. For now, replace the local service session to change composition, palette or geometry; dynamic reconfiguration while retaining analysis history is not exposed over HTTP. In-process runtime supports individual session removal/addition.
 
-**Stage 2G**: UI should prepare before requesting capture, call `startSource` directly on a user gesture, and represent `BrowserAudio.status` (requesting/paused/running/muted/ended/error and signal health). Choices are demo, file (File/Blob), microphone (optional deviceId), tab, and system. `play`, `pause`, `seek`, `stopSource`, and `stop` are separate. `live.audio` exposes device monitoring, resume, capabilities via the audio module. A target clear is synchronous as a state change, with actual canvas repaint on the next animation frame. UI owns target disposal. Native art can optionally consume the same score/evidence through `nativeArtTarget`, but virtual lighting is the normal repertoire. Live native-art GPU painting was not part of Stage 2E acceptance.
+**Stage 2G**: The reviewed UI owns BrowserAudio and expects a synchronous nonblocking port. Use the dedicated compatible host below rather than constructing a second BrowserAudio. Other UIs should prepare before requesting capture, call `startSource` directly on a user gesture, and represent `BrowserAudio.status` (requesting/paused/running/muted/ended/error and signal health). Choices are demo, file (File/Blob), microphone (optional deviceId), tab, and system. `play`, `pause`, `seek`, `stopSource`, and `stop` are separate. `live.audio` exposes device monitoring, resume, capabilities via the audio module. A target clear is synchronous as a state change, with actual canvas repaint on the next animation frame. UI owns target disposal. Native art can optionally consume the same score/evidence through `nativeArtTarget`, but virtual lighting is the normal repertoire. Live native-art GPU painting was not part of Stage 2E acceptance.
 
 A service session supports 1–4 interpretations, up to 1,000 ordered virtual points per interpretation, 30 fps per interpretation. The existing local runtime can operate with injected native adapters independently of the service. Optional Enhanced Music requires explicit session authorisation and source-by-source authorisation for non-demo captures; the integrated lab does not enable it by default. Enhanced Performance is independent and tested.
+
+### Stage 2G service port (reviewed and browser-verified)
+
+The actual Stage 2G `mountDemo` and `runtime-port.mjs` expect `kind:'real'`, catalogue, provenance, intelligence and an `open({onError})` with nonblocking configure/ingest/tick/reset/diagnostics/close. `src/application/demo-backend.mjs` implements this exact port using the shared Stage 2E bounded transport in external-audio mode. No private browser engine build, second capture controller or independent Music analysis is needed.
+
+Once Stage 2G files are consolidated, use **http://127.0.0.1:4173/examples/stage2-demo/** after normal `npm start`. This host uses the existing `mountDemo` without edits to its owned directory, and reports an explicit error if that branch is not present.
+
+```js
+import {mountDemo} from '/src/demo/main.mjs';
+import {createServiceRuntimeBackend} from '/src/application/demo-backend.mjs';
+const backend = await createServiceRuntimeBackend();
+const view = await mountDemo(document.querySelector('#mount'), {backend,nativeGallery:true});
+// Host owns view disposal.
+```
+
+`configure` validates the exact ordered layout and requested FPS, clears/fences immediately, and asynchronously recreates a service session on changed revision. Only the latest configuration is prepared; PCM arriving while it is being prepared is deliberately discarded, not queued or replayed. This is a short full-analysis reset rather than the in-process Stage 2G bridge's individual-session replacement. `diagnostics().servicePhase` reports preparing/ready/error, with dropped-reconfiguration-block count. Stage 2G can use it to display readiness. Classic Music (with independent classic/enhanced Performance) is the default and only external-capture mode for this adapter; no unapproved enhanced audio path. Asynchronous teardown releases the local session before another can open.
+
+Tested using a **temporary checkout overlay** of the exact Stage 2G source, without merging or modifying its branch: all six Stage 2G runtime-port tests passed. Actual Chromium mounted the unmodified UI with the Stage 2E service backend, enabled comparison mode, played generated Web Audio, rendered both 250-point walls, switched live to two 156-point room layouts, and stopped with both sessions cleared. No page errors. Reproduce after Stage 2G consolidation with `node tools/demo-browser-smoke.mjs` (requires Playwright and built engines). Stage 2F still needs review when its remote branch appears.
 
 ## Timing, transport and failure semantics
 
@@ -79,7 +97,7 @@ See README for launch and test commands. The reference service is intentionally 
 
 ### Recorded integration run (26–27 December 2026)
 
-Final revision verification: 53 tests passed, real-engine smokes passed in classic and Enhanced Music worker modes, and service smoke passed. A missing config produced `available:false` with a clear terminal error; local configuration returned HTTP 404. Chromium 158.0.8127.0 ran the browser smoke with `LIGHTWORKS_BROWSER_SUSTAIN_MS=60000` and the original generated diagnostic WAV.
+Final sustained-run revision verification: 53 tests passed (54 after adding the Stage 2G adapter test), real-engine smokes passed in classic and Enhanced Music worker modes, and service smoke passed. A missing config produced `available:false` with a clear terminal error; local configuration returned HTTP 404. Chromium 158.0.8127.0 ran the browser smoke with `LIGHTWORKS_BROWSER_SUSTAIN_MS=60000` and the original generated diagnostic WAV.
 
 | Observation | Final headless run |
 |---|---|

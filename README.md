@@ -47,4 +47,6 @@ node tools/browser-smoke.mjs
 
 Set `CHROMIUM_EXECUTABLE` for an existing compatible Chromium binary. The browser smoke uses a generated diagnostic WAV as actual local file playback and a browser-provided fake microphone device, not physical microphone hardware. It exercises real Web Audio, AudioWorklet, service, engines, paint, source changes, seek and track-ended cleanup. The explicit Stage 1 [diagnostic lab](/examples/runtime/index.html) remains separate from the live path; [native art gallery](/examples/native-art/index.html) is experimental.
 
+After Stage 2G consolidation, the unchanged demonstration UI can be mounted at `/examples/stage2-demo/` using the real local service. The separate Stage 2G port and live browser smoke are documented in the integration guide.
+
 See [Stage 2E integration guide](docs/STAGE2E.md) for interfaces, limitations and verification; [Stage 1 architecture](docs/INTEGRATION.md) for original contract decisions and upstream review.

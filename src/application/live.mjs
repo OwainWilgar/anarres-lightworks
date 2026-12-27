@@ -5,12 +5,12 @@ import {ServiceRuntimeClient} from '../../dist/integrations/service.js';
  * capture so the browser picker still runs directly on a user gesture.
  * Each target is {id, layout, target: OutputTarget}; caller owns disposal. */
 export class LiveLightworks {
-  constructor({client=new ServiceRuntimeClient(),onStatus=()=>{},onSnapshot=()=>{},onError=()=>{}}={}) {
+  constructor({client=new ServiceRuntimeClient(),onStatus=()=>{},onSnapshot=()=>{},onError=()=>{},externalAudio=false}={}) {
     Object.assign(this,{client,onStatus,onSnapshot,onError,targets:new Map(),queue:[],generation:0,
       resetPending:false,running:false,preparing:null,disposed:false,job:null,timer:null,transportDrops:0,lastFrame:new Map(),targetErrors:new Map()});
     this.visibility=()=>{if(globalThis.document?.hidden)this.fence();};
     globalThis.document?.addEventListener('visibilitychange',this.visibility);
-    this.audio=new BrowserAudio({onPcm:b=>this.ingest(b),onStatus:s=>this.onStatus(s),
+    this.audio=externalAudio?null:new BrowserAudio({onPcm:b=>this.ingest(b),onStatus:s=>this.onStatus(s),
       onDiscontinuity:()=>this.fence()});
   }
   status(){return this.client.status();}
@@ -22,6 +22,7 @@ export class LiveLightworks {
     if(this.targets.size!==bindings.length||config.sessions.some(s=>!this.targets.has(s.id)))throw Error('Session identity mismatch');
     const sessions=config.sessions.map(s=>({...s,layout:this.targets.get(s.id).layout}));
     this.enhancedMusic=config.enhancedMusic===true;
+    if(!this.audio&&this.enhancedMusic)throw Error('External capture host currently supports classic Music only');
     this.transportDrops=0;
     this.preparing=this.client.start({compactOutputSummaries:true,...config,sessions});
     try{await this.preparing;this.running=true;this.fence();this.timer=setInterval(()=>this.pump(),25);}
@@ -29,13 +30,14 @@ export class LiveLightworks {
   }
   startSource(spec,{authorisedPcm=false}={}){
     if(!this.running)throw Error('Prepare the engines first');
+    if(!this.audio)throw Error('Audio acquisition is owned by the external host');
     if(this.enhancedMusic&&spec.kind!=='demo'&&!authorisedPcm){this.audio.stop();throw Error('Enhanced Music requires explicit authorisation for this audio source');}
     return this.audio.start(spec);
   }
-  play(){return this.audio.play();}
-  pause(){this.audio.pause();}
-  seek(seconds){return this.audio.seek(seconds);}
-  stopSource(){this.audio.stop();}
+  play(){return this.audio?.play()??Promise.resolve(false);}
+  pause(){this.audio?.pause();}
+  seek(seconds){return this.audio?.seek(seconds)??false;}
+  stopSource(){if(this.audio)this.audio.stop();else this.fence();}
   clearTarget(id){try{this.targets.get(id)?.target.clear(this.generation);}
     catch(e){this.targetErrors.set(id,e.message??String(e));}this.lastFrame.delete(id);}
   clearTargets(){this.targetErrors.clear();for(const id of this.targets.keys())this.clearTarget(id);}
@@ -57,7 +59,7 @@ export class LiveLightworks {
     if(this.job)return;
     const generation=this.generation;
     this.job=this.step(generation).catch(e=>{
-      this.running=false;clearInterval(this.timer);this.audio.stop();this.onError(e);
+      this.running=false;clearInterval(this.timer);this.stopSource();this.onError(e);
       return this.client.stop().catch(()=>{});
     }).finally(()=>{this.job=null;});
   }
@@ -87,8 +89,8 @@ export class LiveLightworks {
   }
   async stop(){
     if(this.preparing)await this.preparing.catch(()=>{});
-    this.running=false;clearInterval(this.timer);this.audio.stop();await this.job;
+    this.running=false;clearInterval(this.timer);this.stopSource();await this.job;
     try{await this.client.stop();}finally{this.targets.clear();}
   }
-  async dispose(){this.disposed=true;try{await this.stop();}finally{this.audio.dispose();globalThis.document?.removeEventListener('visibilitychange',this.visibility);}}
+  async dispose(){this.disposed=true;try{await this.stop();}finally{this.audio?.dispose();globalThis.document?.removeEventListener('visibilitychange',this.visibility);}}
 }

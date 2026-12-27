@@ -7,7 +7,7 @@ export interface ServiceConfig {
   delayMs: number;
   /** Keep counts/timing in summaries without duplicating full score/palette in frames. */
   compactOutputSummaries?:boolean;
-  sessions: readonly (InterpretationConfig & {id:string;layout?:unknown})[];
+  sessions: readonly (InterpretationConfig & {id:string;layout?:unknown;maxFps?:number})[];
 }
 export interface ServiceSnapshot {
   serviceNow?:number;
