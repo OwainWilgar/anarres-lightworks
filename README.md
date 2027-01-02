@@ -71,3 +71,7 @@ Optional existing labs: [live integration lab](http://127.0.0.1:4173/examples/li
 The service listens on **127.0.0.1 only**, protects session POSTs with exact Host and Origin checks, reaps idle sessions, and serves only explicit public directories. No PCM storage/upload, external service, private engine binaries or private source is bundled. Do not expose the service on a network.
 
 Read [Stage 3 verification and laptop acceptance](docs/STAGE3.md), [repertoire interface](docs/repertoire/README.md), [Stage 2E integration](docs/STAGE2E.md) and [reusable virtual lighting](docs/virtual-lighting/README.md).
+
+## Realtime branch
+
+See [Realtime execution and benchmark acceptance](docs/REALTIME.md) for the independent 60 Hz service schedule, binary transport, measured limitations and desktop validation procedure.

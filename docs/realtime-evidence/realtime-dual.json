@@ -1,0 +1,3199 @@
+{
+  "kind": "service-client-only",
+  "revisions": {
+    "music": "62f6ca15be0de6d9fad8727a10b80b29b70ab973",
+    "performance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+  },
+  "count": 2,
+  "seconds": 60.000916003,
+  "start": {
+    "epoch": 5,
+    "producerEpoch": 5,
+    "health": "ready",
+    "lastError": null,
+    "music": {
+      "name": "Annares Music",
+      "kind": "real",
+      "execution": "local",
+      "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+    },
+    "ingested": 72,
+    "analysed": 70,
+    "invalid": 0,
+    "dropped": 0,
+    "attacks": 4,
+    "analysisErrors": 0,
+    "intelligenceFrames": 0,
+    "analysisMs": 1.607806999999866,
+    "queueDepth": 2,
+    "timing": {
+      "analysisMs": {
+        "count": 72,
+        "window": 72,
+        "p50": 1.833,
+        "p95": 8.445,
+        "p99": 21.017,
+        "max": 25.481
+      },
+      "intelligenceMs": {
+        "count": 68,
+        "window": 68,
+        "p50": 0.004,
+        "p95": 0.008,
+        "p99": 0.226,
+        "max": 0.286
+      },
+      "tickMs": {
+        "count": 166,
+        "window": 166,
+        "p50": 1.459,
+        "p95": 17.424,
+        "p99": 48.627,
+        "max": 53.896
+      },
+      "queueHighWater": 4
+    },
+    "attackDepth": 0,
+    "sessions": [
+      {
+        "id": "wall-0",
+        "performance": {
+          "name": "Annares Performance",
+          "kind": "real",
+          "execution": "local",
+          "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+        },
+        "frames": 74,
+        "dropped": 19,
+        "errors": 0,
+        "lastError": null,
+        "paintMs": 14.48317599999973,
+        "latencyMs": 66.87486933333548,
+        "fps": 40,
+        "cleared": false,
+        "timing": {
+          "paintMs": {
+            "count": 74,
+            "window": 74,
+            "p50": 2.69,
+            "p95": 14.483,
+            "p99": 36.609,
+            "max": 37.632
+          },
+          "observeMs": {
+            "count": 68,
+            "window": 68,
+            "p50": 0.516,
+            "p95": 2.353,
+            "p99": 7.498,
+            "max": 14.26
+          },
+          "latencyMs": {
+            "count": 74,
+            "window": 74,
+            "p50": 74.61,
+            "p95": 120.422,
+            "p99": 153.502,
+            "max": 212.673
+          },
+          "intervalMs": {
+            "count": 72,
+            "window": 72,
+            "p50": 17.162,
+            "p95": 41.902,
+            "p99": 61.813,
+            "max": 78.492
+          }
+        }
+      },
+      {
+        "id": "wall-1",
+        "performance": {
+          "name": "Annares Performance",
+          "kind": "real",
+          "execution": "local",
+          "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+        },
+        "frames": 74,
+        "dropped": 19,
+        "errors": 0,
+        "lastError": null,
+        "paintMs": 2.039910000000418,
+        "latencyMs": 66.87486933333548,
+        "fps": 40,
+        "cleared": false,
+        "timing": {
+          "paintMs": {
+            "count": 74,
+            "window": 74,
+            "p50": 2.217,
+            "p95": 12.253,
+            "p99": 13.83,
+            "max": 14.208
+          },
+          "observeMs": {
+            "count": 68,
+            "window": 68,
+            "p50": 0.525,
+            "p95": 4.232,
+            "p99": 9.816,
+            "max": 22.168
+          },
+          "latencyMs": {
+            "count": 74,
+            "window": 74,
+            "p50": 74.61,
+            "p95": 120.422,
+            "p99": 153.502,
+            "max": 212.673
+          },
+          "intervalMs": {
+            "count": 72,
+            "window": 72,
+            "p50": 17.162,
+            "p95": 41.902,
+            "p99": 61.813,
+            "max": 78.492
+          }
+        }
+      }
+    ],
+    "resources": {
+      "rssBytes": 160817152,
+      "heapUsedBytes": 59620240,
+      "heapTotalBytes": 107970560,
+      "arrayBuffersBytes": 1187571,
+      "cpuPercent": 92.3110357193559
+    },
+    "eventLoop": {
+      "p50Ms": 12.353535,
+      "p95Ms": 50.855935,
+      "p99Ms": 99.352575,
+      "gcCount": 8,
+      "gcMs": 33.60853699990548
+    },
+    "serial": 76,
+    "wire": {
+      "encodeMs": {
+        "count": 60,
+        "window": 60,
+        "p50": 0.203,
+        "p95": 1.28,
+        "p99": 3.245,
+        "max": 3.322
+      },
+      "bytes": {
+        "count": 60,
+        "window": 60,
+        "p50": 2644,
+        "p95": 2658,
+        "p99": 2660,
+        "max": 2660
+      },
+      "audioIngestMs": {
+        "count": 55,
+        "window": 55,
+        "p50": 3.324,
+        "p95": 12.861,
+        "p99": 21.046,
+        "max": 33.118
+      }
+    },
+    "transport": {
+      "transportDrops": 6,
+      "clockUncertaintyMs": 6.041193000000021,
+      "queued": 0,
+      "targetErrors": {},
+      "received": 116,
+      "missed": 22,
+      "duplicate": 0,
+      "queueHighWater": 6,
+      "evidenceToBrowserMs": [
+        87.57762433333528,
+        87.57762433333528
+      ]
+    }
+  },
+  "end": {
+    "elapsedMs": 60000.916003,
+    "epoch": 29,
+    "producerEpoch": 29,
+    "health": "ready",
+    "lastError": null,
+    "music": {
+      "name": "Annares Music",
+      "kind": "real",
+      "execution": "local",
+      "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+    },
+    "ingested": 2816,
+    "analysed": 2804,
+    "invalid": 0,
+    "dropped": 9,
+    "attacks": 129,
+    "analysisErrors": 0,
+    "intelligenceFrames": 0,
+    "analysisMs": 0.79814699999406,
+    "queueDepth": 2,
+    "timing": {
+      "analysisMs": {
+        "count": 2816,
+        "window": 2816,
+        "p50": 0.741,
+        "p95": 3.829,
+        "p99": 9.817,
+        "max": 124.659
+      },
+      "intelligenceMs": {
+        "count": 2797,
+        "window": 2797,
+        "p50": 0.002,
+        "p95": 0.007,
+        "p99": 0.03,
+        "max": 2.528
+      },
+      "tickMs": {
+        "count": 10063,
+        "window": 4096,
+        "p50": 0.422,
+        "p95": 10.118,
+        "p99": 28.719,
+        "max": 173.489
+      },
+      "queueHighWater": 6
+    },
+    "attackDepth": 0,
+    "sessions": [
+      {
+        "id": "wall-0",
+        "performance": {
+          "name": "Annares Performance",
+          "kind": "real",
+          "execution": "local",
+          "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+        },
+        "frames": 3305,
+        "dropped": 329,
+        "errors": 0,
+        "lastError": null,
+        "paintMs": 1.045732999999018,
+        "latencyMs": 72.0430366655637,
+        "fps": 60,
+        "cleared": false,
+        "timing": {
+          "paintMs": {
+            "count": 3305,
+            "window": 3305,
+            "p50": 1.776,
+            "p95": 6.902,
+            "p99": 17.807,
+            "max": 143.947
+          },
+          "observeMs": {
+            "count": 2797,
+            "window": 2797,
+            "p50": 0.481,
+            "p95": 2.879,
+            "p99": 7.393,
+            "max": 73.681
+          },
+          "latencyMs": {
+            "count": 3305,
+            "window": 3305,
+            "p50": 71.212,
+            "p95": 80.663,
+            "p99": 110.861,
+            "max": 247.279
+          },
+          "intervalMs": {
+            "count": 3293,
+            "window": 3293,
+            "p50": 16.806,
+            "p95": 26.181,
+            "p99": 66.768,
+            "max": 207.273
+          }
+        }
+      },
+      {
+        "id": "wall-1",
+        "performance": {
+          "name": "Annares Performance",
+          "kind": "real",
+          "execution": "local",
+          "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+        },
+        "frames": 3305,
+        "dropped": 329,
+        "errors": 0,
+        "lastError": null,
+        "paintMs": 0.7255500000028405,
+        "latencyMs": 72.0430366655637,
+        "fps": 60,
+        "cleared": false,
+        "timing": {
+          "paintMs": {
+            "count": 3305,
+            "window": 3305,
+            "p50": 1.455,
+            "p95": 6.528,
+            "p99": 14.949,
+            "max": 114.322
+          },
+          "observeMs": {
+            "count": 2797,
+            "window": 2797,
+            "p50": 0.365,
+            "p95": 2.746,
+            "p99": 7.206,
+            "max": 92.868
+          },
+          "latencyMs": {
+            "count": 3305,
+            "window": 3305,
+            "p50": 71.212,
+            "p95": 80.663,
+            "p99": 110.861,
+            "max": 247.279
+          },
+          "intervalMs": {
+            "count": 3293,
+            "window": 3293,
+            "p50": 16.806,
+            "p95": 26.181,
+            "p99": 66.768,
+            "max": 207.273
+          }
+        }
+      }
+    ],
+    "resources": {
+      "rssBytes": 242475008,
+      "heapUsedBytes": 59814048,
+      "heapTotalBytes": 180060160,
+      "arrayBuffersBytes": 1811192,
+      "cpuPercent": 41.83692211485305
+    },
+    "eventLoop": {
+      "p50Ms": 10.682367,
+      "p95Ms": 27.033599,
+      "p99Ms": 71.368703,
+      "gcCount": 157,
+      "gcMs": 439.71890300069936
+    },
+    "serial": 3317,
+    "wire": {
+      "encodeMs": {
+        "count": 3253,
+        "window": 3253,
+        "p50": 0.144,
+        "p95": 0.961,
+        "p99": 2.945,
+        "max": 17.699
+      },
+      "bytes": {
+        "count": 3253,
+        "window": 3253,
+        "p50": 2638,
+        "p95": 2665,
+        "p99": 2668,
+        "max": 2668
+      },
+      "audioIngestMs": {
+        "count": 2606,
+        "window": 2606,
+        "p50": 0.786,
+        "p95": 4.211,
+        "p99": 11.618,
+        "max": 130.884
+      }
+    },
+    "transport": {
+      "transportDrops": 49,
+      "clockUncertaintyMs": 6.041193000000021,
+      "queued": 0,
+      "targetErrors": {},
+      "received": 6462,
+      "missed": 92,
+      "duplicate": 0,
+      "queueHighWater": 6,
+      "evidenceToBrowserMs": [
+        89.7045596655662,
+        89.7045596655662
+      ]
+    }
+  },
+  "samples": [
+    {
+      "elapsedMs": 5032.471689999999,
+      "epoch": 5,
+      "producerEpoch": 5,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 310,
+      "analysed": 308,
+      "invalid": 0,
+      "dropped": 0,
+      "attacks": 14,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 1.1625649999996313,
+      "queueDepth": 1,
+      "timing": {
+        "analysisMs": {
+          "count": 310,
+          "window": 310,
+          "p50": 1.089,
+          "p95": 7.164,
+          "p99": 14.466,
+          "max": 26.471
+        },
+        "intelligenceMs": {
+          "count": 307,
+          "window": 307,
+          "p50": 0.004,
+          "p95": 0.007,
+          "p99": 0.182,
+          "max": 0.303
+        },
+        "tickMs": {
+          "count": 857,
+          "window": 857,
+          "p50": 0.925,
+          "p95": 15.357,
+          "p99": 30.587,
+          "max": 53.896
+        },
+        "queueHighWater": 5
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 351,
+          "dropped": 48,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 6.64810800000032,
+          "latencyMs": 68.81527766669387,
+          "fps": 59,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 351,
+              "window": 351,
+              "p50": 2.075,
+              "p95": 10.091,
+              "p99": 20.989,
+              "max": 45.048
+            },
+            "observeMs": {
+              "count": 307,
+              "window": 307,
+              "p50": 0.499,
+              "p95": 3.96,
+              "p99": 6.076,
+              "max": 14.26
+            },
+            "latencyMs": {
+              "count": 351,
+              "window": 351,
+              "p50": 71.603,
+              "p95": 81.273,
+              "p99": 120.422,
+              "max": 212.673
+            },
+            "intervalMs": {
+              "count": 349,
+              "window": 349,
+              "p50": 17.081,
+              "p95": 33.578,
+              "p99": 59.171,
+              "max": 78.492
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 351,
+          "dropped": 48,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.8780610000003435,
+          "latencyMs": 68.81527766669387,
+          "fps": 59,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 351,
+              "window": 351,
+              "p50": 1.87,
+              "p95": 10.625,
+              "p99": 14.208,
+              "max": 21.166
+            },
+            "observeMs": {
+              "count": 307,
+              "window": 307,
+              "p50": 0.426,
+              "p95": 3.6,
+              "p99": 6.829,
+              "max": 22.168
+            },
+            "latencyMs": {
+              "count": 351,
+              "window": 351,
+              "p50": 71.603,
+              "p95": 81.273,
+              "p99": 120.422,
+              "max": 212.673
+            },
+            "intervalMs": {
+              "count": 349,
+              "window": 349,
+              "p50": 17.081,
+              "p95": 33.578,
+              "p99": 59.171,
+              "max": 78.492
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 169730048,
+        "heapUsedBytes": 46975648,
+        "heapTotalBytes": 110067712,
+        "arrayBuffersBytes": 1469024,
+        "cpuPercent": 82.05128007518726
+      },
+      "eventLoop": {
+        "p50Ms": 11.665407,
+        "p95Ms": 39.747583,
+        "p99Ms": 72.286207,
+        "gcCount": 29,
+        "gcMs": 93.88749900006223
+      },
+      "serial": 353,
+      "wire": {
+        "encodeMs": {
+          "count": 326,
+          "window": 326,
+          "p50": 0.166,
+          "p95": 1.134,
+          "p99": 4.262,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 326,
+          "window": 326,
+          "p50": 2635,
+          "p95": 2663,
+          "p99": 2663,
+          "max": 2663
+        },
+        "audioIngestMs": {
+          "count": 265,
+          "window": 265,
+          "p50": 1.15,
+          "p95": 9.432,
+          "p99": 21.046,
+          "max": 33.118
+        }
+      },
+      "transport": {
+        "transportDrops": 6,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 1,
+        "targetErrors": {},
+        "received": 648,
+        "missed": 42,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          107.21964800002661,
+          107.21964800002661
+        ]
+      }
+    },
+    {
+      "elapsedMs": 10042.699004999999,
+      "epoch": 7,
+      "producerEpoch": 7,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 534,
+      "analysed": 531,
+      "invalid": 0,
+      "dropped": 0,
+      "attacks": 25,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.6143160000010539,
+      "queueDepth": 0,
+      "timing": {
+        "analysisMs": {
+          "count": 534,
+          "window": 534,
+          "p50": 0.931,
+          "p95": 6.168,
+          "p99": 13.569,
+          "max": 118.057
+        },
+        "intelligenceMs": {
+          "count": 531,
+          "window": 531,
+          "p50": 0.005,
+          "p95": 0.01,
+          "p99": 0.174,
+          "max": 0.348
+        },
+        "tickMs": {
+          "count": 1757,
+          "window": 1757,
+          "p50": 0.656,
+          "p95": 10.956,
+          "p99": 24.547,
+          "max": 130.58
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 627,
+          "dropped": 73,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 2.4451570000001084,
+          "latencyMs": 218.63528433328247,
+          "fps": 56,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 627,
+              "window": 627,
+              "p50": 1.925,
+              "p95": 8.509,
+              "p99": 19.17,
+              "max": 45.048
+            },
+            "observeMs": {
+              "count": 531,
+              "window": 531,
+              "p50": 0.516,
+              "p95": 3.295,
+              "p99": 5.646,
+              "max": 43.445
+            },
+            "latencyMs": {
+              "count": 627,
+              "window": 627,
+              "p50": 71.57,
+              "p95": 81.135,
+              "p99": 141.422,
+              "max": 218.635
+            },
+            "intervalMs": {
+              "count": 624,
+              "window": 624,
+              "p50": 16.944,
+              "p95": 29.87,
+              "p99": 59.171,
+              "max": 136.079
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 627,
+          "dropped": 73,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 4.876023000000714,
+          "latencyMs": 218.63528433328247,
+          "fps": 56,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 627,
+              "window": 627,
+              "p50": 1.639,
+              "p95": 8.378,
+              "p99": 14.208,
+              "max": 95.166
+            },
+            "observeMs": {
+              "count": 531,
+              "window": 531,
+              "p50": 0.425,
+              "p95": 3.386,
+              "p99": 6.437,
+              "max": 22.168
+            },
+            "latencyMs": {
+              "count": 627,
+              "window": 627,
+              "p50": 71.57,
+              "p95": 81.135,
+              "p99": 141.422,
+              "max": 218.635
+            },
+            "intervalMs": {
+              "count": 624,
+              "window": 624,
+              "p50": 16.944,
+              "p95": 29.87,
+              "p99": 59.171,
+              "max": 136.079
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 174448640,
+        "heapUsedBytes": 51588744,
+        "heapTotalBytes": 111378432,
+        "arrayBuffersBytes": 1618168,
+        "cpuPercent": 81.3334441840775
+      },
+      "eventLoop": {
+        "p50Ms": 10.870783,
+        "p95Ms": 32.243711,
+        "p99Ms": 69.599231,
+        "gcCount": 46,
+        "gcMs": 123.4506240002811
+      },
+      "serial": 630,
+      "wire": {
+        "encodeMs": {
+          "count": 591,
+          "window": 591,
+          "p50": 0.162,
+          "p95": 0.945,
+          "p99": 4.262,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 591,
+          "window": 591,
+          "p50": 2633,
+          "p95": 2663,
+          "p99": 2663,
+          "max": 2663
+        },
+        "audioIngestMs": {
+          "count": 475,
+          "window": 475,
+          "p50": 0.999,
+          "p95": 7.294,
+          "p99": 19.222,
+          "max": 118.959
+        }
+      },
+      "transport": {
+        "transportDrops": 15,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 1,
+        "targetErrors": {},
+        "received": 1170,
+        "missed": 56,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": []
+      }
+    },
+    {
+      "elapsedMs": 15044.104999,
+      "epoch": 10,
+      "producerEpoch": 10,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 771,
+      "analysed": 767,
+      "invalid": 0,
+      "dropped": 0,
+      "attacks": 36,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.5463259999996808,
+      "queueDepth": 2,
+      "timing": {
+        "analysisMs": {
+          "count": 771,
+          "window": 771,
+          "p50": 0.82,
+          "p95": 5.179,
+          "p99": 12.815,
+          "max": 118.057
+        },
+        "intelligenceMs": {
+          "count": 765,
+          "window": 765,
+          "p50": 0.004,
+          "p95": 0.01,
+          "p99": 0.167,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 2713,
+          "window": 2713,
+          "p50": 0.131,
+          "p95": 9.446,
+          "p99": 19.877,
+          "max": 130.58
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 1,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 913,
+          "dropped": 86,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.6402799999996205,
+          "latencyMs": 71.17976633323997,
+          "fps": 56,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 913,
+              "window": 913,
+              "p50": 1.755,
+              "p95": 8.089,
+              "p99": 19.17,
+              "max": 112.351
+            },
+            "observeMs": {
+              "count": 765,
+              "window": 765,
+              "p50": 0.49,
+              "p95": 2.965,
+              "p99": 5.624,
+              "max": 43.445
+            },
+            "latencyMs": {
+              "count": 913,
+              "window": 913,
+              "p50": 71.435,
+              "p95": 80.828,
+              "p99": 139.994,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 909,
+              "window": 909,
+              "p50": 16.844,
+              "p95": 27.295,
+              "p99": 56.782,
+              "max": 136.079
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 913,
+          "dropped": 86,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.1116800000017975,
+          "latencyMs": 71.17976633323997,
+          "fps": 56,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 913,
+              "window": 913,
+              "p50": 1.501,
+              "p95": 6.742,
+              "p99": 13.525,
+              "max": 95.166
+            },
+            "observeMs": {
+              "count": 765,
+              "window": 765,
+              "p50": 0.387,
+              "p95": 2.766,
+              "p99": 6.437,
+              "max": 22.168
+            },
+            "latencyMs": {
+              "count": 913,
+              "window": 913,
+              "p50": 71.435,
+              "p95": 80.828,
+              "p99": 139.994,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 909,
+              "window": 909,
+              "p50": 16.844,
+              "p95": 27.295,
+              "p99": 56.782,
+              "max": 136.079
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 183099392,
+        "heapUsedBytes": 56720208,
+        "heapTotalBytes": 112951296,
+        "arrayBuffersBytes": 1835681,
+        "cpuPercent": 45.92247337927834
+      },
+      "eventLoop": {
+        "p50Ms": 10.731519,
+        "p95Ms": 28.442623,
+        "p99Ms": 65.077247,
+        "gcCount": 63,
+        "gcMs": 146.98414000042249
+      },
+      "serial": 917,
+      "wire": {
+        "encodeMs": {
+          "count": 877,
+          "window": 877,
+          "p50": 0.154,
+          "p95": 0.888,
+          "p99": 3.499,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 877,
+          "window": 877,
+          "p50": 2635,
+          "p95": 2663,
+          "p99": 2665,
+          "max": 2665
+        },
+        "audioIngestMs": {
+          "count": 702,
+          "window": 702,
+          "p50": 0.851,
+          "p95": 6.078,
+          "p99": 15.532,
+          "max": 118.959
+        }
+      },
+      "transport": {
+        "transportDrops": 15,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 0,
+        "targetErrors": {},
+        "received": 1740,
+        "missed": 56,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          85.22364533324071,
+          85.22364533324071
+        ]
+      }
+    },
+    {
+      "elapsedMs": 20044.46295,
+      "epoch": 10,
+      "producerEpoch": 10,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 998,
+      "analysed": 994,
+      "invalid": 0,
+      "dropped": 0,
+      "attacks": 45,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.3859789999987697,
+      "queueDepth": 2,
+      "timing": {
+        "analysisMs": {
+          "count": 998,
+          "window": 998,
+          "p50": 0.759,
+          "p95": 4.594,
+          "p99": 10.836,
+          "max": 118.057
+        },
+        "intelligenceMs": {
+          "count": 992,
+          "window": 992,
+          "p50": 0.003,
+          "p95": 0.01,
+          "p99": 0.106,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 3673,
+          "window": 3673,
+          "p50": 0.032,
+          "p95": 8.523,
+          "p99": 18.515,
+          "max": 130.58
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 1192,
+          "dropped": 98,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.6112869999997201,
+          "latencyMs": 78.90173666684859,
+          "fps": 60,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 1192,
+              "window": 1192,
+              "p50": 1.697,
+              "p95": 7.163,
+              "p99": 18.614,
+              "max": 112.351
+            },
+            "observeMs": {
+              "count": 992,
+              "window": 992,
+              "p50": 0.459,
+              "p95": 2.834,
+              "p99": 5.337,
+              "max": 43.445
+            },
+            "latencyMs": {
+              "count": 1192,
+              "window": 1192,
+              "p50": 71.433,
+              "p95": 80.755,
+              "p99": 131.084,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 1188,
+              "window": 1188,
+              "p50": 16.785,
+              "p95": 24.768,
+              "p99": 56.782,
+              "max": 136.079
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 1192,
+          "dropped": 98,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 0.9425400000000081,
+          "latencyMs": 78.90173666684859,
+          "fps": 60,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 1192,
+              "window": 1192,
+              "p50": 1.431,
+              "p95": 6.167,
+              "p99": 13.322,
+              "max": 95.166
+            },
+            "observeMs": {
+              "count": 992,
+              "window": 992,
+              "p50": 0.355,
+              "p95": 2.445,
+              "p99": 6.803,
+              "max": 22.168
+            },
+            "latencyMs": {
+              "count": 1192,
+              "window": 1192,
+              "p50": 71.433,
+              "p95": 80.755,
+              "p99": 131.084,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 1188,
+              "window": 1188,
+              "p50": 16.785,
+              "p95": 24.768,
+              "p99": 56.782,
+              "max": 136.079
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 183885824,
+        "heapUsedBytes": 47248432,
+        "heapTotalBytes": 113999872,
+        "arrayBuffersBytes": 1941823,
+        "cpuPercent": 50.17369522796159
+      },
+      "eventLoop": {
+        "p50Ms": 10.665983,
+        "p95Ms": 25.755647,
+        "p99Ms": 62.717951,
+        "gcCount": 80,
+        "gcMs": 193.49119700014126
+      },
+      "serial": 1196,
+      "wire": {
+        "encodeMs": {
+          "count": 1155,
+          "window": 1155,
+          "p50": 0.14,
+          "p95": 0.879,
+          "p99": 3.195,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 1155,
+          "window": 1155,
+          "p50": 2639,
+          "p95": 2665,
+          "p99": 2668,
+          "max": 2668
+        },
+        "audioIngestMs": {
+          "count": 921,
+          "window": 921,
+          "p50": 0.776,
+          "p95": 5.383,
+          "p99": 14.808,
+          "max": 118.959
+        }
+      },
+      "transport": {
+        "transportDrops": 15,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 0,
+        "targetErrors": {},
+        "received": 2296,
+        "missed": 58,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          89.6681676668486,
+          89.6681676668486
+        ]
+      }
+    },
+    {
+      "elapsedMs": 25045.169858,
+      "epoch": 10,
+      "producerEpoch": 10,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 1236,
+      "analysed": 1232,
+      "invalid": 0,
+      "dropped": 0,
+      "attacks": 55,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.5524549999972805,
+      "queueDepth": 2,
+      "timing": {
+        "analysisMs": {
+          "count": 1236,
+          "window": 1236,
+          "p50": 0.734,
+          "p95": 4.067,
+          "p99": 9.207,
+          "max": 118.057
+        },
+        "intelligenceMs": {
+          "count": 1230,
+          "window": 1230,
+          "p50": 0.002,
+          "p95": 0.009,
+          "p99": 0.078,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 4682,
+          "window": 4096,
+          "p50": 0.017,
+          "p95": 6.357,
+          "p99": 13.606,
+          "max": 130.58
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 1486,
+          "dropped": 109,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 0.7532910000008997,
+          "latencyMs": 62.5836870004714,
+          "fps": 58,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 1486,
+              "window": 1486,
+              "p50": 1.652,
+              "p95": 6.506,
+              "p99": 14.483,
+              "max": 112.351
+            },
+            "observeMs": {
+              "count": 1230,
+              "window": 1230,
+              "p50": 0.459,
+              "p95": 2.82,
+              "p99": 5.355,
+              "max": 52.286
+            },
+            "latencyMs": {
+              "count": 1486,
+              "window": 1486,
+              "p50": 71.371,
+              "p95": 80.621,
+              "p99": 120.422,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 1482,
+              "window": 1482,
+              "p50": 16.781,
+              "p95": 23.518,
+              "p99": 55.045,
+              "max": 136.079
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 1486,
+          "dropped": 109,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.0854110000000219,
+          "latencyMs": 62.5836870004714,
+          "fps": 58,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 1486,
+              "window": 1486,
+              "p50": 1.354,
+              "p95": 5.682,
+              "p99": 12.673,
+              "max": 95.166
+            },
+            "observeMs": {
+              "count": 1230,
+              "window": 1230,
+              "p50": 0.343,
+              "p95": 2.304,
+              "p99": 6.247,
+              "max": 33.41
+            },
+            "latencyMs": {
+              "count": 1486,
+              "window": 1486,
+              "p50": 71.371,
+              "p95": 80.621,
+              "p99": 120.422,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 1482,
+              "window": 1482,
+              "p50": 16.781,
+              "p95": 23.518,
+              "p99": 55.045,
+              "max": 136.079
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 190046208,
+        "heapUsedBytes": 59228640,
+        "heapTotalBytes": 114262016,
+        "arrayBuffersBytes": 2091352,
+        "cpuPercent": 33.32319934893017
+      },
+      "eventLoop": {
+        "p50Ms": 10.633215,
+        "p95Ms": 24.248319,
+        "p99Ms": 58.785791,
+        "gcCount": 97,
+        "gcMs": 231.28719000029378
+      },
+      "serial": 1490,
+      "wire": {
+        "encodeMs": {
+          "count": 1448,
+          "window": 1448,
+          "p50": 0.139,
+          "p95": 0.871,
+          "p99": 3.181,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 1448,
+          "window": 1448,
+          "p50": 2640,
+          "p95": 2665,
+          "p99": 2668,
+          "max": 2668
+        },
+        "audioIngestMs": {
+          "count": 1154,
+          "window": 1154,
+          "p50": 0.75,
+          "p95": 4.503,
+          "p99": 14.23,
+          "max": 118.959
+        }
+      },
+      "transport": {
+        "transportDrops": 15,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 0,
+        "targetErrors": {},
+        "received": 2882,
+        "missed": 60,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          72.85913900047308,
+          72.85913900047308
+        ]
+      }
+    },
+    {
+      "elapsedMs": 30045.606201000002,
+      "epoch": 10,
+      "producerEpoch": 10,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 1465,
+      "analysed": 1461,
+      "invalid": 0,
+      "dropped": 0,
+      "attacks": 65,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.9400870000026771,
+      "queueDepth": 3,
+      "timing": {
+        "analysisMs": {
+          "count": 1465,
+          "window": 1465,
+          "p50": 0.763,
+          "p95": 3.934,
+          "p99": 8.445,
+          "max": 118.057
+        },
+        "intelligenceMs": {
+          "count": 1458,
+          "window": 1458,
+          "p50": 0.002,
+          "p95": 0.009,
+          "p99": 0.043,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 5515,
+          "window": 4096,
+          "p50": 0.015,
+          "p95": 6.353,
+          "p99": 12.768,
+          "max": 121.865
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 1765,
+          "dropped": 122,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.7712830000018585,
+          "latencyMs": 65.31303000074695,
+          "fps": 58,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 1765,
+              "window": 1765,
+              "p50": 1.715,
+              "p95": 6.506,
+              "p99": 13.952,
+              "max": 112.351
+            },
+            "observeMs": {
+              "count": 1458,
+              "window": 1458,
+              "p50": 0.469,
+              "p95": 2.555,
+              "p99": 5.355,
+              "max": 52.286
+            },
+            "latencyMs": {
+              "count": 1765,
+              "window": 1765,
+              "p50": 71.186,
+              "p95": 80.569,
+              "p99": 115.48,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 1761,
+              "window": 1761,
+              "p50": 16.77,
+              "p95": 23.024,
+              "p99": 53.634,
+              "max": 136.079
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 1765,
+          "dropped": 122,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.46516100000008,
+          "latencyMs": 65.31303000074695,
+          "fps": 58,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 1765,
+              "window": 1765,
+              "p50": 1.422,
+              "p95": 5.934,
+              "p99": 12.673,
+              "max": 95.166
+            },
+            "observeMs": {
+              "count": 1458,
+              "window": 1458,
+              "p50": 0.358,
+              "p95": 2.36,
+              "p99": 6.247,
+              "max": 33.41
+            },
+            "latencyMs": {
+              "count": 1765,
+              "window": 1765,
+              "p50": 71.186,
+              "p95": 80.569,
+              "p99": 115.48,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 1761,
+              "window": 1761,
+              "p50": 16.77,
+              "p95": 23.024,
+              "p99": 53.634,
+              "max": 136.079
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 232906752,
+        "heapUsedBytes": 68966656,
+        "heapTotalBytes": 180060160,
+        "arrayBuffersBytes": 1602630,
+        "cpuPercent": 73.56185712972638
+      },
+      "eventLoop": {
+        "p50Ms": 10.649599,
+        "p95Ms": 24.248319,
+        "p99Ms": 54.984703,
+        "gcCount": 112,
+        "gcMs": 292.1055060005747
+      },
+      "serial": 1769,
+      "wire": {
+        "encodeMs": {
+          "count": 1725,
+          "window": 1725,
+          "p50": 0.141,
+          "p95": 0.782,
+          "p99": 2.79,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 1725,
+          "window": 1725,
+          "p50": 2640,
+          "p95": 2666,
+          "p99": 2668,
+          "max": 2668
+        },
+        "audioIngestMs": {
+          "count": 1376,
+          "window": 1376,
+          "p50": 0.78,
+          "p95": 4.229,
+          "p99": 12.934,
+          "max": 118.959
+        }
+      },
+      "transport": {
+        "transportDrops": 15,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 0,
+        "targetErrors": {},
+        "received": 3436,
+        "missed": 64,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          85.7701900007487,
+          85.7701900007487
+        ]
+      }
+    },
+    {
+      "elapsedMs": 35046.178449,
+      "epoch": 15,
+      "producerEpoch": 15,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 1686,
+      "analysed": 1680,
+      "invalid": 0,
+      "dropped": 2,
+      "attacks": 77,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.3959739999991143,
+      "queueDepth": 3,
+      "timing": {
+        "analysisMs": {
+          "count": 1686,
+          "window": 1686,
+          "p50": 0.766,
+          "p95": 4.107,
+          "p99": 10.232,
+          "max": 118.057
+        },
+        "intelligenceMs": {
+          "count": 1677,
+          "window": 1677,
+          "p50": 0.002,
+          "p95": 0.009,
+          "p99": 0.033,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 6147,
+          "window": 4096,
+          "p50": 0.017,
+          "p95": 7.117,
+          "p99": 17.12,
+          "max": 121.865
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 1995,
+          "dropped": 177,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.6127990000022692,
+          "latencyMs": 60.627667666602065,
+          "fps": 27,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 1995,
+              "window": 1995,
+              "p50": 1.756,
+              "p95": 6.676,
+              "p99": 16.974,
+              "max": 112.351
+            },
+            "observeMs": {
+              "count": 1677,
+              "window": 1677,
+              "p50": 0.475,
+              "p95": 2.658,
+              "p99": 5.835,
+              "max": 52.286
+            },
+            "latencyMs": {
+              "count": 1995,
+              "window": 1995,
+              "p50": 71.2,
+              "p95": 80.665,
+              "p99": 120.422,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 1989,
+              "window": 1989,
+              "p50": 16.782,
+              "p95": 25.068,
+              "p99": 61.553,
+              "max": 136.079
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 1995,
+          "dropped": 177,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 0.8143419999978505,
+          "latencyMs": 60.627667666602065,
+          "fps": 27,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 1995,
+              "window": 1995,
+              "p50": 1.444,
+              "p95": 6.298,
+              "p99": 13.83,
+              "max": 95.166
+            },
+            "observeMs": {
+              "count": 1677,
+              "window": 1677,
+              "p50": 0.363,
+              "p95": 2.617,
+              "p99": 7.157,
+              "max": 33.41
+            },
+            "latencyMs": {
+              "count": 1995,
+              "window": 1995,
+              "p50": 71.2,
+              "p95": 80.665,
+              "p99": 120.422,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 1989,
+              "window": 1989,
+              "p50": 16.782,
+              "p95": 25.068,
+              "p99": 61.553,
+              "max": 136.079
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 234872832,
+        "heapUsedBytes": 68889184,
+        "heapTotalBytes": 180060160,
+        "arrayBuffersBytes": 1990450,
+        "cpuPercent": 57.79258873100931
+      },
+      "eventLoop": {
+        "p50Ms": 10.690559,
+        "p95Ms": 26.558463,
+        "p99Ms": 65.077247,
+        "gcCount": 119,
+        "gcMs": 336.5975920005003
+      },
+      "serial": 2001,
+      "wire": {
+        "encodeMs": {
+          "count": 1952,
+          "window": 1952,
+          "p50": 0.145,
+          "p95": 0.909,
+          "p99": 3.181,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 1952,
+          "window": 1952,
+          "p50": 2639,
+          "p95": 2666,
+          "p99": 2668,
+          "max": 2668
+        },
+        "audioIngestMs": {
+          "count": 1562,
+          "window": 1562,
+          "p50": 0.793,
+          "p95": 4.503,
+          "p99": 14.631,
+          "max": 118.959
+        }
+      },
+      "transport": {
+        "transportDrops": 21,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 0,
+        "targetErrors": {},
+        "received": 3882,
+        "missed": 70,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          78.93435666660662,
+          78.93435666660662
+        ]
+      }
+    },
+    {
+      "elapsedMs": 40046.590472,
+      "epoch": 17,
+      "producerEpoch": 17,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 1917,
+      "analysed": 1910,
+      "invalid": 0,
+      "dropped": 3,
+      "attacks": 87,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 2.6094389999998384,
+      "queueDepth": 3,
+      "timing": {
+        "analysisMs": {
+          "count": 1917,
+          "window": 1917,
+          "p50": 0.78,
+          "p95": 4.138,
+          "p99": 10.232,
+          "max": 118.057
+        },
+        "intelligenceMs": {
+          "count": 1906,
+          "window": 1906,
+          "p50": 0.002,
+          "p95": 0.009,
+          "p99": 0.033,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 6837,
+          "window": 4096,
+          "p50": 0.044,
+          "p95": 8.317,
+          "p99": 19.512,
+          "max": 120.708
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 2261,
+          "dropped": 213,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 7.781599000001734,
+          "latencyMs": 66.12406666645984,
+          "fps": 54,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 2261,
+              "window": 2261,
+              "p50": 1.808,
+              "p95": 6.813,
+              "p99": 16.974,
+              "max": 112.351
+            },
+            "observeMs": {
+              "count": 1906,
+              "window": 1906,
+              "p50": 0.486,
+              "p95": 2.928,
+              "p99": 6.452,
+              "max": 52.286
+            },
+            "latencyMs": {
+              "count": 2261,
+              "window": 2261,
+              "p50": 71.186,
+              "p95": 80.665,
+              "p99": 115.48,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 2254,
+              "window": 2254,
+              "p50": 16.801,
+              "p95": 26.181,
+              "p99": 61.553,
+              "max": 207.273
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 2261,
+          "dropped": 213,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 13.542167999999947,
+          "latencyMs": 66.12406666645984,
+          "fps": 54,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 2261,
+              "window": 2261,
+              "p50": 1.514,
+              "p95": 6.528,
+              "p99": 13.815,
+              "max": 95.166
+            },
+            "observeMs": {
+              "count": 1906,
+              "window": 1906,
+              "p50": 0.381,
+              "p95": 2.962,
+              "p99": 7.157,
+              "max": 47.032
+            },
+            "latencyMs": {
+              "count": 2261,
+              "window": 2261,
+              "p50": 71.186,
+              "p95": 80.665,
+              "p99": 115.48,
+              "max": 233.603
+            },
+            "intervalMs": {
+              "count": 2254,
+              "window": 2254,
+              "p50": 16.801,
+              "p95": 26.181,
+              "p99": 61.553,
+              "max": 207.273
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 236838912,
+        "heapUsedBytes": 54240472,
+        "heapTotalBytes": 180060160,
+        "arrayBuffersBytes": 1614927,
+        "cpuPercent": 78.63076303018482
+      },
+      "eventLoop": {
+        "p50Ms": 10.715135,
+        "p95Ms": 27.443199,
+        "p99Ms": 65.077247,
+        "gcCount": 127,
+        "gcMs": 357.67285200045444
+      },
+      "serial": 2268,
+      "wire": {
+        "encodeMs": {
+          "count": 2214,
+          "window": 2214,
+          "p50": 0.151,
+          "p95": 0.971,
+          "p99": 3.181,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 2214,
+          "window": 2214,
+          "p50": 2638,
+          "p95": 2666,
+          "p99": 2668,
+          "max": 2668
+        },
+        "audioIngestMs": {
+          "count": 1773,
+          "window": 1773,
+          "p50": 0.807,
+          "p95": 4.607,
+          "p99": 14.479,
+          "max": 118.959
+        }
+      },
+      "transport": {
+        "transportDrops": 27,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 1,
+        "targetErrors": {},
+        "received": 4404,
+        "missed": 78,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          128.882639666459,
+          128.882639666459
+        ]
+      }
+    },
+    {
+      "elapsedMs": 45047.131461,
+      "epoch": 22,
+      "producerEpoch": 22,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 2130,
+      "analysed": 2121,
+      "invalid": 0,
+      "dropped": 5,
+      "attacks": 98,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 1.6324680000034277,
+      "queueDepth": 3,
+      "timing": {
+        "analysisMs": {
+          "count": 2130,
+          "window": 2130,
+          "p50": 0.772,
+          "p95": 4.202,
+          "p99": 10.232,
+          "max": 118.057
+        },
+        "intelligenceMs": {
+          "count": 2116,
+          "window": 2116,
+          "p50": 0.002,
+          "p95": 0.009,
+          "p99": 0.03,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 7342,
+          "window": 4096,
+          "p50": 0.46,
+          "p95": 9.807,
+          "p99": 25.033,
+          "max": 173.489
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 2470,
+          "dropped": 284,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 14.056565999999293,
+          "latencyMs": 80.3365559998565,
+          "fps": 55,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 2470,
+              "window": 2470,
+              "p50": 1.841,
+              "p95": 7.437,
+              "p99": 19.17,
+              "max": 143.947
+            },
+            "observeMs": {
+              "count": 2116,
+              "window": 2116,
+              "p50": 0.485,
+              "p95": 3.117,
+              "p99": 7.444,
+              "max": 52.286
+            },
+            "latencyMs": {
+              "count": 2470,
+              "window": 2470,
+              "p50": 71.2,
+              "p95": 80.713,
+              "p99": 122.762,
+              "max": 247.279
+            },
+            "intervalMs": {
+              "count": 2461,
+              "window": 2461,
+              "p50": 16.83,
+              "p95": 28.2,
+              "p99": 67.528,
+              "max": 207.273
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 2470,
+          "dropped": 284,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 3.962976000002527,
+          "latencyMs": 80.3365559998565,
+          "fps": 55,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 2470,
+              "window": 2470,
+              "p50": 1.541,
+              "p95": 6.922,
+              "p99": 15.282,
+              "max": 114.322
+            },
+            "observeMs": {
+              "count": 2116,
+              "window": 2116,
+              "p50": 0.382,
+              "p95": 3.143,
+              "p99": 7.607,
+              "max": 47.032
+            },
+            "latencyMs": {
+              "count": 2470,
+              "window": 2470,
+              "p50": 71.2,
+              "p95": 80.713,
+              "p99": 122.762,
+              "max": 247.279
+            },
+            "intervalMs": {
+              "count": 2461,
+              "window": 2461,
+              "p50": 16.83,
+              "p95": 28.2,
+              "p99": 67.528,
+              "max": 207.273
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 237494272,
+        "heapUsedBytes": 58594064,
+        "heapTotalBytes": 180060160,
+        "arrayBuffersBytes": 1679396,
+        "cpuPercent": 71.89895925424534
+      },
+      "eventLoop": {
+        "p50Ms": 10.747903,
+        "p95Ms": 29.016063,
+        "p99Ms": 74.383359,
+        "gcCount": 133,
+        "gcMs": 392.4929850004846
+      },
+      "serial": 2479,
+      "wire": {
+        "encodeMs": {
+          "count": 2417,
+          "window": 2417,
+          "p50": 0.152,
+          "p95": 1.054,
+          "p99": 3.181,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 2417,
+          "window": 2417,
+          "p50": 2638,
+          "p95": 2665,
+          "p99": 2668,
+          "max": 2668
+        },
+        "audioIngestMs": {
+          "count": 1942,
+          "window": 1942,
+          "p50": 0.808,
+          "p95": 4.672,
+          "p99": 14.479,
+          "max": 118.959
+        }
+      },
+      "transport": {
+        "transportDrops": 33,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 0,
+        "targetErrors": {},
+        "received": 4804,
+        "missed": 90,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          104.47840299986274,
+          104.47840299986274
+        ]
+      }
+    },
+    {
+      "elapsedMs": 50052.642413,
+      "epoch": 27,
+      "producerEpoch": 27,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 2345,
+      "analysed": 2334,
+      "invalid": 0,
+      "dropped": 8,
+      "attacks": 108,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.4048269999984768,
+      "queueDepth": 3,
+      "timing": {
+        "analysisMs": {
+          "count": 2345,
+          "window": 2345,
+          "p50": 0.751,
+          "p95": 4.116,
+          "p99": 10.144,
+          "max": 124.659
+        },
+        "intelligenceMs": {
+          "count": 2326,
+          "window": 2326,
+          "p50": 0.002,
+          "p95": 0.008,
+          "p99": 0.03,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 8236,
+          "window": 4096,
+          "p50": 0.469,
+          "p95": 10.243,
+          "p99": 25.559,
+          "max": 173.489
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 2730,
+          "dropped": 297,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 2.0953909999952884,
+          "latencyMs": 67.00002166647755,
+          "fps": 60,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 2730,
+              "window": 2730,
+              "p50": 1.782,
+              "p95": 7.348,
+              "p99": 18.754,
+              "max": 143.947
+            },
+            "observeMs": {
+              "count": 2326,
+              "window": 2326,
+              "p50": 0.483,
+              "p95": 3.007,
+              "p99": 7.393,
+              "max": 52.286
+            },
+            "latencyMs": {
+              "count": 2730,
+              "window": 2730,
+              "p50": 71.18,
+              "p95": 80.691,
+              "p99": 120.422,
+              "max": 247.279
+            },
+            "intervalMs": {
+              "count": 2719,
+              "window": 2719,
+              "p50": 16.826,
+              "p95": 27.295,
+              "p99": 67.391,
+              "max": 207.273
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 2730,
+          "dropped": 297,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 0.7774569999965024,
+          "latencyMs": 67.00002166647755,
+          "fps": 60,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 2730,
+              "window": 2730,
+              "p50": 1.479,
+              "p95": 6.762,
+              "p99": 15.113,
+              "max": 114.322
+            },
+            "observeMs": {
+              "count": 2326,
+              "window": 2326,
+              "p50": 0.373,
+              "p95": 2.973,
+              "p99": 7.383,
+              "max": 47.032
+            },
+            "latencyMs": {
+              "count": 2730,
+              "window": 2730,
+              "p50": 71.18,
+              "p95": 80.691,
+              "p99": 120.422,
+              "max": 247.279
+            },
+            "intervalMs": {
+              "count": 2719,
+              "window": 2719,
+              "p50": 16.826,
+              "p95": 27.295,
+              "p99": 67.391,
+              "max": 207.273
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 237494272,
+        "heapUsedBytes": 69580816,
+        "heapTotalBytes": 180060160,
+        "arrayBuffersBytes": 1781358,
+        "cpuPercent": 36.92169805096536
+      },
+      "eventLoop": {
+        "p50Ms": 10.690559,
+        "p95Ms": 27.820031,
+        "p99Ms": 73.596927,
+        "gcCount": 140,
+        "gcMs": 402.9689450005535
+      },
+      "serial": 2741,
+      "wire": {
+        "encodeMs": {
+          "count": 2678,
+          "window": 2678,
+          "p50": 0.148,
+          "p95": 1.019,
+          "p99": 3.069,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 2678,
+          "window": 2678,
+          "p50": 2638,
+          "p95": 2665,
+          "p99": 2668,
+          "max": 2668
+        },
+        "audioIngestMs": {
+          "count": 2153,
+          "window": 2153,
+          "p50": 0.795,
+          "p95": 4.582,
+          "p99": 14.23,
+          "max": 130.884
+        }
+      },
+      "transport": {
+        "transportDrops": 43,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 0,
+        "targetErrors": {},
+        "received": 5316,
+        "missed": 92,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          85.1654426664827,
+          85.1654426664827
+        ]
+      }
+    },
+    {
+      "elapsedMs": 55057.062975,
+      "epoch": 29,
+      "producerEpoch": 29,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 2577,
+      "analysed": 2565,
+      "invalid": 0,
+      "dropped": 9,
+      "attacks": 119,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.3925390000003972,
+      "queueDepth": 3,
+      "timing": {
+        "analysisMs": {
+          "count": 2577,
+          "window": 2577,
+          "p50": 0.741,
+          "p95": 4.036,
+          "p99": 10.026,
+          "max": 124.659
+        },
+        "intelligenceMs": {
+          "count": 2557,
+          "window": 2557,
+          "p50": 0.002,
+          "p95": 0.007,
+          "p99": 0.028,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 9147,
+          "window": 4096,
+          "p50": 0.533,
+          "p95": 10.586,
+          "p99": 28.476,
+          "max": 173.489
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 3014,
+          "dropped": 314,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.258695999997144,
+          "latencyMs": 71.78687833280856,
+          "fps": 56,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 3014,
+              "window": 3014,
+              "p50": 1.78,
+              "p95": 7.201,
+              "p99": 17.807,
+              "max": 143.947
+            },
+            "observeMs": {
+              "count": 2557,
+              "window": 2557,
+              "p50": 0.481,
+              "p95": 2.944,
+              "p99": 7.393,
+              "max": 73.681
+            },
+            "latencyMs": {
+              "count": 3014,
+              "window": 3014,
+              "p50": 71.186,
+              "p95": 80.67,
+              "p99": 115.48,
+              "max": 247.279
+            },
+            "intervalMs": {
+              "count": 3002,
+              "window": 3002,
+              "p50": 16.818,
+              "p95": 26.766,
+              "p99": 66.768,
+              "max": 207.273
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 3014,
+          "dropped": 314,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 2.588489000001573,
+          "latencyMs": 71.78687833280856,
+          "fps": 56,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 3014,
+              "window": 3014,
+              "p50": 1.461,
+              "p95": 6.705,
+              "p99": 15.113,
+              "max": 114.322
+            },
+            "observeMs": {
+              "count": 2557,
+              "window": 2557,
+              "p50": 0.369,
+              "p95": 2.928,
+              "p99": 7.331,
+              "max": 92.868
+            },
+            "latencyMs": {
+              "count": 3014,
+              "window": 3014,
+              "p50": 71.186,
+              "p95": 80.67,
+              "p99": 115.48,
+              "max": 247.279
+            },
+            "intervalMs": {
+              "count": 3002,
+              "window": 3002,
+              "p50": 16.818,
+              "p95": 26.766,
+              "p99": 66.768,
+              "max": 207.273
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 242475008,
+        "heapUsedBytes": 79892640,
+        "heapTotalBytes": 180060160,
+        "arrayBuffersBytes": 1934883,
+        "cpuPercent": 49.733871952014475
+      },
+      "eventLoop": {
+        "p50Ms": 10.674175,
+        "p95Ms": 27.475967,
+        "p99Ms": 72.286207,
+        "gcCount": 148,
+        "gcMs": 418.5542290004669
+      },
+      "serial": 3026,
+      "wire": {
+        "encodeMs": {
+          "count": 2962,
+          "window": 2962,
+          "p50": 0.146,
+          "p95": 0.971,
+          "p99": 3.066,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 2962,
+          "window": 2962,
+          "p50": 2638,
+          "p95": 2665,
+          "p99": 2668,
+          "max": 2668
+        },
+        "audioIngestMs": {
+          "count": 2379,
+          "window": 2379,
+          "p50": 0.78,
+          "p95": 4.48,
+          "p99": 12.861,
+          "max": 130.884
+        }
+      },
+      "transport": {
+        "transportDrops": 49,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 0,
+        "targetErrors": {},
+        "received": 5880,
+        "missed": 92,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          89.07629433281545,
+          89.07629433281545
+        ]
+      }
+    },
+    {
+      "elapsedMs": 59998.887631,
+      "epoch": 29,
+      "producerEpoch": 29,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 2804,
+      "analysed": 2792,
+      "invalid": 0,
+      "dropped": 9,
+      "attacks": 129,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.8064000000013039,
+      "queueDepth": 2,
+      "timing": {
+        "analysisMs": {
+          "count": 2804,
+          "window": 2804,
+          "p50": 0.741,
+          "p95": 3.829,
+          "p99": 9.817,
+          "max": 124.659
+        },
+        "intelligenceMs": {
+          "count": 2785,
+          "window": 2785,
+          "p50": 0.002,
+          "p95": 0.007,
+          "p99": 0.03,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 10009,
+          "window": 4096,
+          "p50": 0.469,
+          "p95": 10.138,
+          "p99": 28.719,
+          "max": 173.489
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 1,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 3290,
+          "dropped": 329,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.6453270000056364,
+          "latencyMs": 80.02708266559057,
+          "fps": 60,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 3290,
+              "window": 3290,
+              "p50": 1.776,
+              "p95": 6.927,
+              "p99": 18.297,
+              "max": 143.947
+            },
+            "observeMs": {
+              "count": 2785,
+              "window": 2785,
+              "p50": 0.481,
+              "p95": 2.879,
+              "p99": 7.393,
+              "max": 73.681
+            },
+            "latencyMs": {
+              "count": 3290,
+              "window": 3290,
+              "p50": 71.216,
+              "p95": 80.664,
+              "p99": 115.48,
+              "max": 247.279
+            },
+            "intervalMs": {
+              "count": 3278,
+              "window": 3278,
+              "p50": 16.81,
+              "p95": 26.206,
+              "p99": 66.768,
+              "max": 207.273
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 3290,
+          "dropped": 329,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.1521589999974822,
+          "latencyMs": 80.02708266559057,
+          "fps": 60,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 3290,
+              "window": 3290,
+              "p50": 1.456,
+              "p95": 6.572,
+              "p99": 15.113,
+              "max": 114.322
+            },
+            "observeMs": {
+              "count": 2785,
+              "window": 2785,
+              "p50": 0.366,
+              "p95": 2.746,
+              "p99": 7.206,
+              "max": 92.868
+            },
+            "latencyMs": {
+              "count": 3290,
+              "window": 3290,
+              "p50": 71.216,
+              "p95": 80.664,
+              "p99": 115.48,
+              "max": 247.279
+            },
+            "intervalMs": {
+              "count": 3278,
+              "window": 3278,
+              "p50": 16.81,
+              "p95": 26.206,
+              "p99": 66.768,
+              "max": 207.273
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 242475008,
+        "heapUsedBytes": 35738552,
+        "heapTotalBytes": 180060160,
+        "arrayBuffersBytes": 1260844,
+        "cpuPercent": 47.05341499787244
+      },
+      "eventLoop": {
+        "p50Ms": 10.682367,
+        "p95Ms": 27.099135,
+        "p99Ms": 71.368703,
+        "gcCount": 157,
+        "gcMs": 439.71890300069936
+      },
+      "serial": 3302,
+      "wire": {
+        "encodeMs": {
+          "count": 3238,
+          "window": 3238,
+          "p50": 0.144,
+          "p95": 0.961,
+          "p99": 2.945,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 3238,
+          "window": 3238,
+          "p50": 2638,
+          "p95": 2665,
+          "p99": 2668,
+          "max": 2668
+        },
+        "audioIngestMs": {
+          "count": 2594,
+          "window": 2594,
+          "p50": 0.786,
+          "p95": 4.219,
+          "p99": 11.976,
+          "max": 130.884
+        }
+      },
+      "transport": {
+        "transportDrops": 49,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 0,
+        "targetErrors": {},
+        "received": 6432,
+        "missed": 92,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          96.4349806655955,
+          96.4349806655955
+        ]
+      }
+    },
+    {
+      "elapsedMs": 60000.916003,
+      "epoch": 29,
+      "producerEpoch": 29,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 2816,
+      "analysed": 2804,
+      "invalid": 0,
+      "dropped": 9,
+      "attacks": 129,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.79814699999406,
+      "queueDepth": 2,
+      "timing": {
+        "analysisMs": {
+          "count": 2816,
+          "window": 2816,
+          "p50": 0.741,
+          "p95": 3.829,
+          "p99": 9.817,
+          "max": 124.659
+        },
+        "intelligenceMs": {
+          "count": 2797,
+          "window": 2797,
+          "p50": 0.002,
+          "p95": 0.007,
+          "p99": 0.03,
+          "max": 2.528
+        },
+        "tickMs": {
+          "count": 10063,
+          "window": 4096,
+          "p50": 0.422,
+          "p95": 10.118,
+          "p99": 28.719,
+          "max": 173.489
+        },
+        "queueHighWater": 6
+      },
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 3305,
+          "dropped": 329,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 1.045732999999018,
+          "latencyMs": 72.0430366655637,
+          "fps": 60,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 3305,
+              "window": 3305,
+              "p50": 1.776,
+              "p95": 6.902,
+              "p99": 17.807,
+              "max": 143.947
+            },
+            "observeMs": {
+              "count": 2797,
+              "window": 2797,
+              "p50": 0.481,
+              "p95": 2.879,
+              "p99": 7.393,
+              "max": 73.681
+            },
+            "latencyMs": {
+              "count": 3305,
+              "window": 3305,
+              "p50": 71.212,
+              "p95": 80.663,
+              "p99": 110.861,
+              "max": 247.279
+            },
+            "intervalMs": {
+              "count": 3293,
+              "window": 3293,
+              "p50": 16.806,
+              "p95": 26.181,
+              "p99": 66.768,
+              "max": 207.273
+            }
+          }
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 3305,
+          "dropped": 329,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 0.7255500000028405,
+          "latencyMs": 72.0430366655637,
+          "fps": 60,
+          "cleared": false,
+          "timing": {
+            "paintMs": {
+              "count": 3305,
+              "window": 3305,
+              "p50": 1.455,
+              "p95": 6.528,
+              "p99": 14.949,
+              "max": 114.322
+            },
+            "observeMs": {
+              "count": 2797,
+              "window": 2797,
+              "p50": 0.365,
+              "p95": 2.746,
+              "p99": 7.206,
+              "max": 92.868
+            },
+            "latencyMs": {
+              "count": 3305,
+              "window": 3305,
+              "p50": 71.212,
+              "p95": 80.663,
+              "p99": 110.861,
+              "max": 247.279
+            },
+            "intervalMs": {
+              "count": 3293,
+              "window": 3293,
+              "p50": 16.806,
+              "p95": 26.181,
+              "p99": 66.768,
+              "max": 207.273
+            }
+          }
+        }
+      ],
+      "resources": {
+        "rssBytes": 242475008,
+        "heapUsedBytes": 59814048,
+        "heapTotalBytes": 180060160,
+        "arrayBuffersBytes": 1811192,
+        "cpuPercent": 41.83692211485305
+      },
+      "eventLoop": {
+        "p50Ms": 10.682367,
+        "p95Ms": 27.033599,
+        "p99Ms": 71.368703,
+        "gcCount": 157,
+        "gcMs": 439.71890300069936
+      },
+      "serial": 3317,
+      "wire": {
+        "encodeMs": {
+          "count": 3253,
+          "window": 3253,
+          "p50": 0.144,
+          "p95": 0.961,
+          "p99": 2.945,
+          "max": 17.699
+        },
+        "bytes": {
+          "count": 3253,
+          "window": 3253,
+          "p50": 2638,
+          "p95": 2665,
+          "p99": 2668,
+          "max": 2668
+        },
+        "audioIngestMs": {
+          "count": 2606,
+          "window": 2606,
+          "p50": 0.786,
+          "p95": 4.211,
+          "p99": 11.618,
+          "max": 130.884
+        }
+      },
+      "transport": {
+        "transportDrops": 49,
+        "clockUncertaintyMs": 6.041193000000021,
+        "queued": 0,
+        "targetErrors": {},
+        "received": 6462,
+        "missed": 92,
+        "duplicate": 0,
+        "queueHighWater": 6,
+        "evidenceToBrowserMs": [
+          89.7045596655662,
+          89.7045596655662
+        ]
+      }
+    }
+  ],
+  "sourceDrops": 21,
+  "sourceJitterMs": {
+    "count": 2885,
+    "window": 2885,
+    "p50": 2.509,
+    "p95": 13.192,
+    "p99": 58.269,
+    "max": 121.127
+  },
+  "evaluationFps": [
+    53.84917789985827,
+    53.84917789985827
+  ],
+  "receiveFps": [
+    52.799193929666046,
+    52.799193929666046
+  ],
+  "receipt": [
+    {
+      "intervalMs": {
+        "count": 3230,
+        "window": 3230,
+        "p50": 16.744,
+        "p95": 32.11,
+        "p99": 86.4,
+        "max": 361.234
+      },
+      "latencyMs": {
+        "count": 3231,
+        "window": 3231,
+        "p50": 76.993,
+        "p95": 97.722,
+        "p99": 148.135,
+        "max": 235.557
+      },
+      "clears": 26
+    },
+    {
+      "intervalMs": {
+        "count": 3230,
+        "window": 3230,
+        "p50": 16.746,
+        "p95": 32.11,
+        "p99": 86.399,
+        "max": 361.234
+      },
+      "latencyMs": {
+        "count": 3231,
+        "window": 3231,
+        "p50": 76.996,
+        "p95": 97.728,
+        "p99": 148.138,
+        "max": 235.559
+      },
+      "clears": 26
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {SampleWindow} from '../application/metrics.mjs';
 import {BrowserAudio,capabilities} from '../audio/index.mjs';
 import {VirtualLightingRenderer,layouts,parseLayout,performancePoints,defineLayout,stripPoints} from '../outputs/virtual-lighting/index.mjs';
 import {decodeCapture,diagnosticFrame} from '../../examples/virtual-lighting/fixtures.mjs';
@@ -23,14 +24,15 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
   const strip=defineLayout({version:1,id:'demo-strip',revision:'v1',name:'Linear strip',width:3,height:.3,points:stripPoints(100,{x:0,y:.5},{x:1,y:.5}),provenance:'Illustrative linear strip, not measured geometry'});
   let available=[...layouts,strip],layout=available[0],compare=false,disposed=false,revision=0,raf=0,frameAt=-Infinity,previewTime=0;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const rafTimes=new SampleWindow();let rafCount=0,previousRaf=null;
   let previewPlaying=!reduced.matches,renderEnabled=!reduced.matches;
-  let runtime=null, runtimeFailed=false, sourceAttempt=0, audioState={phase:'idle'}, panes=[], captures=new Map(), last=performance.now(), lastUi=0;
+  let runtime=null, runtimeFailed=false, sourceAttempt=0, audioState={phase:'idle'}, panes=[], captures=new Map(), last=performance.now(), lastUi=0,lastDiagnosticsUi=-Infinity;
   const listeners=[];
   const listen=(el,type,fn)=>{el.addEventListener(type,fn);listeners.push(()=>el.removeEventListener(type,fn));};
   const option=(n,v)=>new Option(n,v);
   const fill=(el,items,current)=>{el.replaceChildren(...items.map(i=>option(i.name,i.id)));if(items.some(i=>i.id===current))el.value=current;};
   const runtimeError=e=>{if(disposed)return;error(e);const failed=runtime;runtime=null;runtimeFailed=true;try{failed?.close();}finally{audio.stop('runtime-error');for(const p of panes)clear(p);labels();}};
-  const clear=p=>{p.renderer.frame=null;p.renderer.schedule();};
+  const clear=p=>{p.renderer.frame=null;p.renderer.pendingTiming=null;p.renderer.schedule();};
   function updateSourceStatus(s) {
     if(disposed)return;audioState=s;
     $('audio-title').textContent=s.kind?(s.kind==='demo'?'Generated demonstration audio':s.kind==='file'?s.label:s.kind==='tab'?'Browser tab':s.kind==='system'?'System audio':'Microphone'):'No audio connected';
@@ -111,7 +113,7 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
         const current=()=>!disposed&&panes.includes(p)&&p.revision===rev&&(p.layout??layout)===mapping;
         return {id:p.id,revision:rev,points:performancePoints(mapping),layout:mapping,
           config:rich?p.editor.config:{compositionId:effect,paletteId:p.palette.value,intelligence:p.mode.value,brightness:+p.brightness.value,energy:+p.energy.value,movement:+p.movement.value,...(p.features.size?{features:Object.fromEntries([...p.features].map(([id,input])=>[id,input.checked]))}:{})},
-          maxFps:reduced.matches?12:30,
+          maxFps:reduced.matches?12:60,
           submit:f=>{if(current()&&renderEnabled)p.renderer.setFrame(frameForLayout(f,mapping,effect));},clear:()=>{if(current())clear(p);}};
       }));
     labels();
@@ -145,6 +147,7 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
   }
   function tick(now){
     if(disposed)return;
+    rafCount++;if(previousRaf!==null)rafTimes.add(now-previousRaf);previousRaf=now;
     if(isReal){try{runtime?.tick(performance.now());}catch(e){runtimeError(e);}}
     else{
       if(previewPlaying)previewTime+=Math.min(.1,(now-last)/1000);
@@ -167,8 +170,9 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
       if(isReal&&!runtimeFailed){$('provenance').textContent=d?.servicePhase==='preparing'?'PREPARING…':d?.servicePhase==='ready'?'LOCAL ENGINE READY':'LOCAL ENGINE';$('audio-source').disabled=d?.servicePhase==='preparing'&&!d?.music;}
 
       for(const session of d?.sessions??[])if(session.lastError)error(session.id+': '+session.lastError);
-      if($('diagnostics').parentElement.open){
-        $('diagnostics').textContent=JSON.stringify({audio:{phase:s.phase,signal:s.signal,blocks:s.blocks,dropped:s.dropped,deliveryLagMs:s.deliveryLagMs},runtime:d??'No real runtime configured',panels:panes.map(p=>({id:p.id,layout:(p.layout??layout).id,points:(p.layout??layout).points.length,paintMs:+p.renderer.lastPaintMs.toFixed(2),source:p.type.textContent}))},null,2);
+      if($('diagnostics').parentElement.open&&now-lastDiagnosticsUi>=500){
+        lastDiagnosticsUi=now;
+        $('diagnostics').textContent=JSON.stringify({audio:{phase:s.phase,signal:s.signal,epoch:s.epoch,blocks:s.blocks,dropped:s.dropped,deliveryLagMs:s.deliveryLagMs,consumerErrors:s.consumerErrors,timing:audio.timings?.()},runtime:d??'No real runtime configured',presentation:{rafCount,intervalMs:rafTimes.summary()},panels:panes.map(p=>({id:p.id,layout:(p.layout??layout).id,points:(p.layout??layout).points.length,paintMs:+p.renderer.lastPaintMs.toFixed(2),timing:p.renderer.diagnostics?.(),source:p.type.textContent}))},null,2);
       }
     }
     last=now;raf=requestAnimationFrame(tick);

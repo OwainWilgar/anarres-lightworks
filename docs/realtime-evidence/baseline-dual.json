@@ -1,0 +1,505 @@
+{
+  "kind": "service-client-only",
+  "revisions": {
+    "music": "62f6ca15be0de6d9fad8727a10b80b29b70ab973",
+    "performance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+  },
+  "count": 2,
+  "seconds": 20.000486864000003,
+  "start": {
+    "epoch": 4,
+    "producerEpoch": 4,
+    "health": "ready",
+    "lastError": null,
+    "music": {
+      "name": "Annares Music",
+      "kind": "real",
+      "execution": "local",
+      "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+    },
+    "ingested": 86,
+    "analysed": 84,
+    "invalid": 0,
+    "dropped": 3,
+    "attacks": 5,
+    "analysisErrors": 0,
+    "intelligenceFrames": 0,
+    "analysisMs": 1.633389999999963,
+    "queueDepth": 2,
+    "attackDepth": 0,
+    "sessions": [
+      {
+        "id": "wall-0",
+        "performance": {
+          "name": "Annares Performance",
+          "kind": "real",
+          "execution": "local",
+          "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+        },
+        "frames": 50,
+        "dropped": 1,
+        "errors": 0,
+        "lastError": null,
+        "paintMs": 3.959292000000005,
+        "latencyMs": 60.812093000003415,
+        "fps": 29,
+        "cleared": false
+      },
+      {
+        "id": "wall-1",
+        "performance": {
+          "name": "Annares Performance",
+          "kind": "real",
+          "execution": "local",
+          "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+        },
+        "frames": 50,
+        "dropped": 1,
+        "errors": 0,
+        "lastError": null,
+        "paintMs": 7.124532000000272,
+        "latencyMs": 60.812093000003415,
+        "fps": 29,
+        "cleared": false
+      }
+    ],
+    "resources": {
+      "rssBytes": 156069888,
+      "cpuPercent": 69.0539548205267
+    },
+    "transport": {
+      "transportDrops": 6,
+      "clockUncertaintyMs": 6.432766000000356,
+      "queued": 1,
+      "targetErrors": {},
+      "evidenceToBrowserMs": [
+        75.83393900000283,
+        75.83393900000283
+      ]
+    }
+  },
+  "end": {
+    "elapsedMs": 20000.486864000002,
+    "epoch": 10,
+    "producerEpoch": 10,
+    "health": "ready",
+    "lastError": null,
+    "music": {
+      "name": "Annares Music",
+      "kind": "real",
+      "execution": "local",
+      "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+    },
+    "ingested": 1002,
+    "analysed": 997,
+    "invalid": 0,
+    "dropped": 4,
+    "attacks": 47,
+    "analysisErrors": 0,
+    "intelligenceFrames": 0,
+    "analysisMs": 1.5348779999985709,
+    "queueDepth": 3,
+    "attackDepth": 0,
+    "sessions": [
+      {
+        "id": "wall-0",
+        "performance": {
+          "name": "Annares Performance",
+          "kind": "real",
+          "execution": "local",
+          "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+        },
+        "frames": 524,
+        "dropped": 115,
+        "errors": 0,
+        "lastError": null,
+        "paintMs": 9.66215000000011,
+        "latencyMs": 78.52945866672235,
+        "fps": 22,
+        "cleared": false
+      },
+      {
+        "id": "wall-1",
+        "performance": {
+          "name": "Annares Performance",
+          "kind": "real",
+          "execution": "local",
+          "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+        },
+        "frames": 524,
+        "dropped": 115,
+        "errors": 0,
+        "lastError": null,
+        "paintMs": 7.000252999998338,
+        "latencyMs": 78.52945866672235,
+        "fps": 22,
+        "cleared": false
+      }
+    ],
+    "resources": {
+      "rssBytes": 180580352,
+      "cpuPercent": 47.62721315527605
+    },
+    "transport": {
+      "transportDrops": 18,
+      "clockUncertaintyMs": 6.432766000000356,
+      "queued": 2,
+      "targetErrors": {},
+      "evidenceToBrowserMs": [
+        123.19974266672216,
+        123.19974266672216
+      ]
+    }
+  },
+  "samples": [
+    {
+      "elapsedMs": 5007.274812000001,
+      "epoch": 4,
+      "producerEpoch": 4,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 318,
+      "analysed": 316,
+      "invalid": 0,
+      "dropped": 3,
+      "attacks": 15,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 11.89296099999956,
+      "queueDepth": 1,
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 183,
+          "dropped": 17,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 2.6094149999989895,
+          "latencyMs": 79.15756733336275,
+          "fps": 25,
+          "cleared": false
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 183,
+          "dropped": 17,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 3.8731060000009165,
+          "latencyMs": 79.15756733336275,
+          "fps": 25,
+          "cleared": false
+        }
+      ],
+      "resources": {
+        "rssBytes": 162492416,
+        "cpuPercent": 84.05164747819238
+      },
+      "transport": {
+        "transportDrops": 6,
+        "clockUncertaintyMs": 6.432766000000356,
+        "queued": 3,
+        "targetErrors": {},
+        "evidenceToBrowserMs": [
+          116.46946733336154,
+          116.46946733336154
+        ]
+      }
+    },
+    {
+      "elapsedMs": 10014.804871,
+      "epoch": 6,
+      "producerEpoch": 6,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 547,
+      "analysed": 544,
+      "invalid": 0,
+      "dropped": 4,
+      "attacks": 26,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.4306940000005852,
+      "queueDepth": 3,
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 297,
+          "dropped": 48,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 7.631497000000309,
+          "latencyMs": 80.94693966662271,
+          "fps": 19,
+          "cleared": false
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 297,
+          "dropped": 48,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 2.7465740000006917,
+          "latencyMs": 80.94693966662271,
+          "fps": 19,
+          "cleared": false
+        }
+      ],
+      "resources": {
+        "rssBytes": 165900288,
+        "cpuPercent": 53.565309672171395
+      },
+      "transport": {
+        "transportDrops": 12,
+        "clockUncertaintyMs": 6.432766000000356,
+        "queued": 2,
+        "targetErrors": {},
+        "evidenceToBrowserMs": [
+          136.78482566662205,
+          136.78482566662205
+        ]
+      }
+    },
+    {
+      "elapsedMs": 15014.986956,
+      "epoch": 8,
+      "producerEpoch": 8,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 773,
+      "analysed": 769,
+      "invalid": 0,
+      "dropped": 4,
+      "attacks": 36,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 0.5039030000007187,
+      "queueDepth": 2,
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 409,
+          "dropped": 82,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 5.5205019999993965,
+          "latencyMs": 76.86608199994589,
+          "fps": 25,
+          "cleared": false
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 409,
+          "dropped": 82,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 16.72858500000075,
+          "latencyMs": 76.86608199994589,
+          "fps": 25,
+          "cleared": false
+        }
+      ],
+      "resources": {
+        "rssBytes": 177696768,
+        "cpuPercent": 45.77492358821207
+      },
+      "transport": {
+        "transportDrops": 18,
+        "clockUncertaintyMs": 6.432766000000356,
+        "queued": 3,
+        "targetErrors": {},
+        "evidenceToBrowserMs": [
+          120.86685499994564,
+          120.86685499994564
+        ]
+      }
+    },
+    {
+      "elapsedMs": 20000.486864000002,
+      "epoch": 10,
+      "producerEpoch": 10,
+      "health": "ready",
+      "lastError": null,
+      "music": {
+        "name": "Annares Music",
+        "kind": "real",
+        "execution": "local",
+        "provenance": "62f6ca15be0de6d9fad8727a10b80b29b70ab973"
+      },
+      "ingested": 1002,
+      "analysed": 997,
+      "invalid": 0,
+      "dropped": 4,
+      "attacks": 47,
+      "analysisErrors": 0,
+      "intelligenceFrames": 0,
+      "analysisMs": 1.5348779999985709,
+      "queueDepth": 3,
+      "attackDepth": 0,
+      "sessions": [
+        {
+          "id": "wall-0",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 524,
+          "dropped": 115,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 9.66215000000011,
+          "latencyMs": 78.52945866672235,
+          "fps": 22,
+          "cleared": false
+        },
+        {
+          "id": "wall-1",
+          "performance": {
+            "name": "Annares Performance",
+            "kind": "real",
+            "execution": "local",
+            "provenance": "1ee5309705b711c59cf27888cff22c4d9832543e"
+          },
+          "frames": 524,
+          "dropped": 115,
+          "errors": 0,
+          "lastError": null,
+          "paintMs": 7.000252999998338,
+          "latencyMs": 78.52945866672235,
+          "fps": 22,
+          "cleared": false
+        }
+      ],
+      "resources": {
+        "rssBytes": 180580352,
+        "cpuPercent": 47.62721315527605
+      },
+      "transport": {
+        "transportDrops": 18,
+        "clockUncertaintyMs": 6.432766000000356,
+        "queued": 2,
+        "targetErrors": {},
+        "evidenceToBrowserMs": [
+          123.19974266672216,
+          123.19974266672216
+        ]
+      }
+    }
+  ],
+  "sourceDrops": 7,
+  "sourceJitterMs": {
+    "count": 1024,
+    "window": 1024,
+    "p50": 2.816,
+    "p95": 13.664,
+    "p99": 37.008,
+    "max": 90.433
+  },
+  "evaluationFps": [
+    23.69942308020407,
+    23.69942308020407
+  ],
+  "receiveFps": [
+    23.599425514464812,
+    23.599425514464812
+  ],
+  "receipt": [
+    {
+      "intervalMs": {
+        "count": 521,
+        "window": 521,
+        "p50": 34.801,
+        "p95": 78.549,
+        "p99": 112.895,
+        "max": 382.283
+      },
+      "latencyMs": {
+        "count": 522,
+        "window": 522,
+        "p50": 85.597,
+        "p95": 118.116,
+        "p99": 142.072,
+        "max": 210.008
+      },
+      "clears": 5
+    },
+    {
+      "intervalMs": {
+        "count": 521,
+        "window": 521,
+        "p50": 34.588,
+        "p95": 78.547,
+        "p99": 112.89,
+        "max": 382.284
+      },
+      "latencyMs": {
+        "count": 522,
+        "window": 522,
+        "p50": 85.602,
+        "p95": 118.122,
+        "p99": 142.078,
+        "max": 210.032
+      },
+      "clears": 5
+    }
+  ]
+}

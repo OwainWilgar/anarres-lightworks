@@ -20,6 +20,7 @@ export class BrowserAudio {
   constructor(options?:{onPcm?:(block:PcmBlock)=>void;onStatus?:(status:AudioStatus)=>void;
     onDiscontinuity?:(event:Discontinuity)=>void;maxDeliveryLagMs?:number});
   get status():AudioStatus;
+  timings():{deliveryLagMs?:Record<string,number>;receiveMs?:Record<string,number>};
   start(source:AudioSource):Promise<boolean>;
   stop(reason?:string):void;
   dispose():void;

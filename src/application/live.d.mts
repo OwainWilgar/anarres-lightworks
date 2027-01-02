@@ -21,6 +21,11 @@ export interface LiveTransport {
   readonly transportDrops:number;
   readonly clockUncertaintyMs:number;
   readonly queued:number;
+  readonly queueHighWater?:number;
+  readonly received?:number;
+  readonly missed?:number;
+  readonly duplicate?:number;
+  readonly stale?:number;
   readonly targetErrors:Readonly<Record<string,string>>;
   readonly evidenceToBrowserMs:readonly number[];
 }
