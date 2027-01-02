@@ -1,4 +1,4 @@
-import {wallCoordinates} from './physical-wall.mjs';
+import {wallCoordinates,wallDimensions} from './physical-wall.mjs';
 /** Ordered surface coordinates; frame index is never inferred from position. */
 const fail = message => { throw new TypeError(message); };
 const validId = v => typeof v === 'string' && v.length > 0 && v.length <= 120;
@@ -10,6 +10,9 @@ export function defineLayout(raw) {
       !Number.isFinite(raw.height) || raw.height <= 0 ||
       !Array.isArray(raw.points) || raw.points.length < 1 || raw.points.length > 10000)
     fail('Expected v1 layout, IDs, positive dimensions and 1–10000 points');
+  if(raw.dimensionUnit!==undefined&&raw.dimensionUnit!=='m')fail('Expected physical dimensions in metres');
+  if(raw.verticalSpacing!==undefined&&(!Number.isFinite(raw.verticalSpacing)||raw.verticalSpacing<=0||raw.dimensionUnit!=='m'))
+    fail('Expected positive vertical spacing in metres');
   const points = Array.from(raw.points,(p,i) => {
     if (!p || !validId(p.id) || !norm(p.x) || !norm(p.y) ||
         (p.group !== undefined && !validId(p.group))) fail('Invalid point at index '+i);
@@ -17,7 +20,8 @@ export function defineLayout(raw) {
   });
   unique(points.map(p=>p.id),'point ID');
   return Object.freeze({version:1,id:raw.id,name:raw.name,revision:raw.revision,width:raw.width,
-    height:raw.height, provenance:typeof raw.provenance==='string'?raw.provenance:'Custom; calibration not asserted',
+    height:raw.height, ...(raw.dimensionUnit?{dimensionUnit:raw.dimensionUnit}:{}),
+    ...(raw.verticalSpacing!==undefined?{verticalSpacing:raw.verticalSpacing}:{}), provenance:typeof raw.provenance==='string'?raw.provenance:'Custom; calibration not asserted',
     points:Object.freeze(points)});
 }
 export const parseLayout = json => defineLayout(JSON.parse(json));
@@ -52,10 +56,11 @@ export const constellation=base('constellation','Irregular constellation',2,1.35
   Array.from({length:180},(_,i)=>({id:'star-'+i,x:.04+.92*random(i*2),y:.04+.92*random(i*2+1),group:'stars'})),
   'Seeded irregular point study; no measured coordinates.');
 // Dimensions are display metadata only; Performance always receives the exact normalized points.
-export function physicalWallLayout({width=1,height=1}={}) {
-  return base('physical-wall','Twinkly physical wall',width,height,
-    wallCoordinates.map((p,i)=>({...p,id:String(i),group:'wall'})),
-    'Recovered 250 RGBW device-state points, ordered; 16 approximate columns, serpentine. Nominal aspect ratio only.');
+export function physicalWallLayout({width=wallDimensions.width,height=wallDimensions.height}={}) {
+  return defineLayout({version:1,id:'physical-wall',name:'Twinkly physical wall',revision:'v1',width,height,
+    dimensionUnit:wallDimensions.dimensionUnit,verticalSpacing:wallDimensions.verticalSpacing,
+    points:wallCoordinates.map((p,i)=>({...p,id:String(i),group:'wall'})),
+    provenance:'Supplied 250 RGBW device-state mapping, ordered; 16 approximate columns, serpentine; wall measured 148 × 113 cm with 10 cm between verticals.'});
 }
 export const physicalWall=physicalWallLayout();
 export const layouts=Object.freeze([physicalWall,wall,curtain,room,constellation]);

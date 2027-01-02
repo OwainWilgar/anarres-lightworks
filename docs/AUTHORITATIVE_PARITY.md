@@ -129,22 +129,22 @@ profiles remain explicit compatibility options, not the parity reference.
 User supplied a sanitized device-state export with ledCount=250, profile=RGBW,
 mapping.source=device, columns=16, serpentine=true. The coordinates are the
 already normalized ordered points, not raw Twinkly camera coordinates. In the
-pinned Twinkly source, `loadMapping` takes min/max of raw camera coordinates and
+pinned Twinkly source, `refreshLayout` takes min/max of raw camera coordinates and
 inverts Y once to produce a top-down Canvas mapping; persisted migration also
 checks cameraYDown. DevicePerformanceOutput reads these normalized points
 directly. No second normalization, Y flip, grid snapping, sorting or jitter.
-The public data module stores only x/y; emitter IDs are sequential index labels.
+The original supplied export is checked in verbatim as `src/outputs/virtual-lighting/twinkly-wall-mapping.json` and loaded as the canonical mapping; emitter IDs are sequential index labels.
 SHA-256 of JSON.stringify of the ordered x/y pairs:
 `729f1fef9f5f4afcbd61276df6975df9b697022b0a9c4ddf87aba764574e34f7`.
 
 `physicalWall` is the default in the primary demo; `wall` continues to mean the
 old 25x10 rehearsal layout for recorded captures and diagnostics. Historical
-capture frames cannot be displayed using the new mapping identity. The physical
-aspect ratio was not supplied; square is intentionally nominal rather than
-claiming measured dimensions. `physicalWallLayout({width,height})` supplies a
-different display aspect without transforming normalized Performance points.
-An imported v1 layout can carry the measured dimensions and same coordinates
-under a distinct layout identity. Both Performance and the renderer use the same
+capture frames cannot be displayed using the new mapping identity. The owner subsequently supplied physical dimensions: **148 cm wide × 113 cm
+high, with 10 cm between verticals**. The default uses a 1.48 m × 1.13 m
+display surface, with spacing recorded as 0.10 m metadata. The actual points
+remain unchanged; spacing is descriptive and never used to generate a grid.
+`physicalWallLayout({width,height})` supplies a different display aspect in
+metres without transforming normalized Performance points. Both Performance and the renderer use the same
 ordered points. Ensure renderer layers maintain that mapping and age contract.
 
 ## Reproducible evidence

@@ -8,6 +8,9 @@ export interface LiveLayout {
   readonly name:string;
   readonly width:number;
   readonly height:number;
+  /** Physical display dimensions and spacing are in metres when specified. */
+  readonly dimensionUnit?:'m';
+  readonly verticalSpacing?:number;
   readonly points:readonly {id:string;x:number;y:number;group?:string}[];
   readonly provenance?:string;
 }

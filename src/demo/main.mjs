@@ -119,7 +119,9 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
     }catch(e){runtimeError(e);}
   }
   function labels() {
-    $('layout-name').textContent=layout.name;$('layout-count').textContent=layout.points.length+' emitters · '+layout.width+' × '+layout.height+' nominal units';
+    $('layout-name').textContent=layout.name;
+    const dimensions=layout.dimensionUnit==='m'?Math.round(layout.width*100)+' × '+Math.round(layout.height*100)+' cm':layout.width+' × '+layout.height+' nominal units';
+    $('layout-count').textContent=layout.points.length+' emitters · '+dimensions;
     $('experiment-tools').querySelector('p').textContent=isReal?'Musical interpretations share one analysis stream. Ambient and raw effects run independently.':'Preview panels share a clock, not a musical analysis.';
     const labels=panes.map(p=>isReal?(runtimeFailed?'Engine unavailable':rich&&p.editor.config.gallery?'Raw ambient effect':rich&&p.editor.config.selection.source==='ambient'?'Ambient composition':'Musical composition'):captures.has(p.composition.value)&&wallSelected()?'Recorded engine output':'Diagnostic fixture');
     panes.forEach((p,i)=>{p.type.textContent=labels[i];p.head.hidden=!compare;});
