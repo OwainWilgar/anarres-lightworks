@@ -4,7 +4,7 @@
 
 Anarres essentially comprises my personal technology ecosystem, which I'm evolving on the go, mainly just winging it as I get new ideas and new capabilities occur to me
 
-Originally Anarres was just a working name I chose on a whim from a book I like, but AI created me a shockingly cool logo for it and so it's stuck. The system really has nothing to do with anarcho-syndicalism (yet at least).
+Originally Anarres was just a working name I chose on a whim from a book I like, but AI created me a shockingly cool logo for me and so it stuck. The system really has nothing to do with anarcho-syndicalism (yet at least).
 
 I started out using a Rapberry Pi I had lying around to automate my bathroom lighting colours in ways unsupoorted by the likes of Google Home. It metastasized pretty quickly as I realised the simplicity of integrating my other devices into one coherent platform, reusing, iterating on, or trimming elements from the likes of Home Assistant, or just recreating the functionality entirely with a different approach, with a proper front end, back end, deployment workflow, etc. Particularly in the good old days when OpenAI, in their infinite benevolence, provided unlimited compute in their web threads, and you just needed the right machinery and methodology to leverage it effectively.
 
