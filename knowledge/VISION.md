@@ -8,7 +8,7 @@ Originally Anarres was just a working name I chose on a whim from a book I like,
 
 I started out using a Rapberry Pi I had lying around to automate my bathroom lighting colours in ways unsupoorted by the likes of Google Home. It metastasized pretty quickly as I realised the simplicity of integrating my other devices into one coherent platform, reusing, iterating on, or trimming elements from the likes of Home Assistant, or just recreating the functionality entirely with a different approach, with a proper front end, back end, deployment workflow, etc. Particularly in the good old days when OpenAI, in their infinite benevolence, provided unlimited compute in their web threads, and you just needed the right machinery and methodology to leverage it effectively.
 
-Those glorious times have reached their conclusion, but it's still simple enough to get a similar output with more careful token management. So for someone like me, doing this in my spare time here and there, it's viable to spin up much more complex projects, often in parallel, and thus envisage more ambitious ideas than I could previously, without devoting an inordinate amount of time on. 
+Those glorious times have reached their conclusion, but it's still simple enough to get a similar output with more careful token management. So for someone like me, doing this in my spare time here and there, it's viable to spin up fairly complex projects, often in parallel, and thus envisage more ambitious ideas than I could previously, without devoting an inordinate amount of time on. 
 
 I've designed the architecture around assimilating those ideas wherever applicable, which revolves around whatever is absorbing my attention at any given time. Usually far too late into the night.
 
