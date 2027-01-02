@@ -31,13 +31,13 @@ try{
   const wait=predicate=>page.waitForFunction(predicate,null,{timeout:15000});
   const lit=()=>wait(()=>{try{const d=JSON.parse(document.querySelector('#diagnostics').textContent);return d.runtime.servicePhase==='ready'&&d.runtime.sessions.every(s=>s.frames>3&&!s.cleared&&!s.errors);}catch{return false;}});
   const shot=async name=>{await page.locator('#experiment-tools details').evaluate(el=>el.open=false);await page.screenshot({path:resolve(out,name+'.png'),animations:'disabled',fullPage:name==='creative-controls'});await page.locator('#experiment-tools details').evaluate(el=>el.open=true);};
-  await page.locator('#audio-file').setInputFiles(file);await lit();await page.waitForTimeout(3000);await shot('primary');
+  await page.locator('#audio-file').setInputFiles(file);await lit();await page.waitForTimeout(3000);const initial=await diag();assert.equal(initial.panels[0].layout,'physical-wall');console.log('Renderer backend:',initial.panels[0].renderer,initial.panels[0].opticalError);await shot('primary');
   const first=page.locator('.panel').first(),second=page.locator('.panel').nth(1);
   await first.locator('.palette').selectOption({index:1});await lit();await page.waitForTimeout(1000);await shot('palette');
   await page.click('#experiment');await assertMusicSelector(second);await lit();await page.waitForTimeout(2000);await shot('comparison');
   const before=await diag();await second.locator('.composition').selectOption({label:'Classic Expressive'});await lit();
   const after=await diag();console.log('Reconfiguration epochs:',before.runtime.epoch,after.runtime.epoch,'(capture discontinuities can independently reset Music)');assert.ok(after.runtime.sessions[0].frames>=before.runtime.sessions[0].frames);
-  await second.locator('.creative-details summary').click();await second.getByLabel('Output brightness cap').evaluate(el=>{el.value=70;el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));});await lit();await second.getByLabel('Fast attack cues').uncheck();await lit();await shot('creative-controls');await second.locator('.creative-details summary').click();
+  await second.locator('.creative-details summary').first().click();await second.getByLabel('Output brightness cap').evaluate(el=>{el.value=70;el.dispatchEvent(new Event('input'));el.dispatchEvent(new Event('change'));});await lit();await second.getByLabel('Fast attack cues').uncheck();await lit();await shot('creative-controls');await second.locator('.creative-details summary').first().click();
   await second.getByLabel('Interpretation layout').selectOption('room');await lit();await shot('alternative-layouts');
   await page.locator('#layout-file').setInputFiles('src/demo/example-layout.json');await lit();
   await page.selectOption('#layout','wall');await lit();

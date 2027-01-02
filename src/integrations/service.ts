@@ -1,11 +1,15 @@
+import {encodeWire,decodeFrames} from './wire.js';
 import type { Selection, GallerySelection, Entry, Palette, ColourTreatment } from '../repertoire/index.js';
 import type { CaptureChunk, InterpretationConfig, OutputFrame } from '../contracts/index.js';
 
 export interface ServiceConfig {
+  realtime?:boolean;
   strategy?: 'legacy'|'tempo-bank'|'interval'|'fusion';
+  lowEnd?:boolean;
   enhancedMusic: boolean;
   authorisedPcm: boolean;
-  delayMs: number;
+  /** Legacy visual delay; default zero for the authoritative host. */
+  delayMs?: number;
   /** Keep counts/timing in summaries without duplicating full score/palette in frames. */
   compactOutputSummaries?:boolean;
   /** Virtual-lighting demo only: omit score and full analysis/palette data. */
@@ -13,7 +17,7 @@ export interface ServiceConfig {
   sessions: readonly ((InterpretationConfig | {selection:Selection} | {gallery:GallerySelection}) & {id:string;layout?:unknown;maxFps?:number;revision?:number|string})[];
 }
 /** Display-only and ambient frames intentionally omit musical evidence. */
-export type ServiceFrame = Omit<OutputFrame,'evidence'> & {evidence?:OutputFrame['evidence'];source?:'ambient';revision?:number|string};
+export type ServiceFrame = Omit<OutputFrame,'evidence'> & {evidence?:OutputFrame['evidence'];source?:'ambient';revision?:number|string;sequence?:number;rgbw?:Uint8Array;browserEvidenceAt?:number;browserReceivedAt?:number};
 export interface ServiceSnapshot {
   serviceNow?:number;
   transportReset?:boolean;
@@ -68,6 +72,20 @@ export class ServiceRuntimeClient {
     return this.call<ServiceSnapshot>('step',{token:this.token,now,chunks:chunks.map(c=>({streamId:c.streamId,readEndMs:c.readEndMs,firstFrame:c.firstFrame,
       pcm:encodePcm(c.bytes)}))});
   }
+  /** Separate ingress and latest-frame requests; each caller keeps at most one in flight. */
+  async audio(chunks:readonly CaptureChunk[],now:number):Promise<{serviceNow:number;transportReset?:boolean}>{
+    if(!this.token)throw Error('Start service session first');
+    const bytes=encodeWire({token:this.token,now,chunks:chunks.map(c=>({streamId:c.streamId,readEndMs:c.readEndMs,firstFrame:c.firstFrame,length:c.bytes.length}))},chunks.map(c=>c.bytes));
+    const r=await fetch(this.base+'/api/audio',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:bytes,cache:'no-store',signal:AbortSignal.timeout(3000)});
+    if(!r.ok)throw Error('PCM ingress failed');return r.json();
+  }
+  async frame(after:number):Promise<ServiceSnapshot&{serial:number}>{
+    if(!this.token)throw Error('Start service session first');
+    const r=await fetch(this.base+'/api/frame',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:this.token,after}),cache:'no-store',signal:AbortSignal.timeout(3000)});
+    if(!r.ok)throw Error('Frame delivery failed');
+    return {outputs:[],diagnostics:{},...decodeFrames(new Uint8Array(await r.arrayBuffer()))};
+  }
+  async diagnostics():Promise<{diagnostics:unknown}>{if(!this.token)throw Error('Start service session first');return this.call('diagnostics',{token:this.token});}
   async configure(sessions:ServiceConfig['sessions']){if(!this.token)throw Error('Start service session first');await this.call('configure',{token:this.token,sessions});}
   async palettes(source:'music'|'ambient',compositionId:string,treatment:ColourTreatment){return (await this.call<{palettes:Palette[]}>('palettes',{source,compositionId,treatment})).palettes;}
   async validate(selection:Selection){return this.call('validate',{selection});}

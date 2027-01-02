@@ -25,5 +25,5 @@ try{
   }
   run('npm',['ci'],root);
   writeFileSync(configFile,JSON.stringify(entries,null,2)+'\n',{flag:'wx'});
-  console.log('Setup complete. Run npm run smoke:engines and npm start, then open http://127.0.0.1:4173/');
+  console.log('Setup complete. Run npm test, npm run smoke:engines, npm run smoke:service and npm start, then open http://127.0.0.1:4173/');
 }catch(e){console.error(e.message);process.exitCode=1;}

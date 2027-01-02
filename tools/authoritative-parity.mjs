@@ -5,6 +5,9 @@ import {createHash} from 'node:crypto';
 import {loadEngines} from './engines.mjs';
 import {createMusicAdapter} from '../dist/integrations/music.js';
 import {physicalWall,performancePoints} from '../src/outputs/virtual-lighting/layout.mjs';
+import {encodeFrames,decodeFrames} from '../dist/integrations/wire.js';
+import {frameForLayout} from '../src/demo/runtime-port.mjs';
+import {adaptPerformanceFrame} from '../src/outputs/virtual-lighting/frame.mjs';
 import {primaryMusicChoices} from '../src/demo/music-selector.mjs';
 const {music,performance,repertoire,musicProvenance,performanceProvenance}=await loadEngines();
 const points=performancePoints(physicalWall), ids=primaryMusicChoices(repertoire.demoCatalogue()).map(x=>x.id);
@@ -61,12 +64,19 @@ try{
       assert.deepEqual(a.metadata.resolvedColours,b.colours);
       assert.deepEqual(a.metadata.decision,{cause:b.cause,evidence:b.evidence});
       assert.deepEqual(a.score,session.expected.expressiveControl);
-      session.hash.update(Buffer.from(a.pixels.flat()));
+      // Follow the exact display-only wire and layout contract before optical conversion.
+      const wire={sessionId:session.id,revision:1,epoch:0,sequence:frames+1,presentationAt:paintAt,
+        evidenceAt:p.raw.at,submittedAt:paintAt,mapping:{id:physicalWall.id,revision:physicalWall.revision},pixels:a.pixels};
+      const delivered=decodeFrames(encodeFrames([wire],frames+1,paintAt)).frames[0];
+      const accepted=adaptPerformanceFrame(frameForLayout(delivered,physicalWall,session.id),physicalWall);
+      assert.deepEqual(accepted.pixels,b.pixels,session.id+' binary-to-optical RGBW');
+      assert.deepEqual([...delivered.rgbw],a.pixels.flat());
+      session.hash.update(Buffer.from(accepted.pixels.flat()));
       session.pending=[];frames++;
     }
   }
   assert.ok(features>200&&frames>200);
   console.log(JSON.stringify({musicProvenance,performanceProvenance,features,attacks,frames,geometry:points.length,
-    comparisons:['raw feature packets','legacy projection','attack events','composition decision','palette ID and resolved colours','expressive score','ordered RGBW pixels'],
+    comparisons:['raw feature packets','legacy projection','attack events','composition decision','palette ID and resolved colours','expressive score','ordered RGBW pixels','binary transport and renderer-bound RGBW'],
     hashes:Object.fromEntries(sessions.map(s=>[s.id,s.hash.digest('hex')]))},null,2));
 }finally{adapter.close();for(const s of sessions){s.actual.reset();s.expected.reset();}}

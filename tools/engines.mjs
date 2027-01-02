@@ -36,8 +36,8 @@ export function createEngineHarness(engines, config) {
   if(config.delayMs!==undefined&&(!Number.isFinite(config.delayMs)||config.delayMs<0||config.delayMs>=250))throw Error('Invalid presentation delay');
   let now=0;
   let cpuAt=performance.now(),cpu=process.cpuUsage();
-  const resources=()=>{const at=performance.now(),delta=process.cpuUsage(cpu),elapsed=at-cpuAt;cpuAt=at;cpu=process.cpuUsage();return {rssBytes:process.memoryUsage.rss(),cpuPercent:elapsed>0?(delta.user+delta.system)/10/elapsed:null};};
-  const music=createMusicAdapter(engines.music,{clock:config.clock??(()=>now),bytes:bytes=>Buffer.from(bytes),strategy:config.strategy,lowEnd:config.lowEnd!==false,
+  const resources=()=>{const at=performance.now(),delta=process.cpuUsage(cpu),elapsed=at-cpuAt;cpuAt=at;cpu=process.cpuUsage();const usage=process.memoryUsage();return {rssBytes:usage.rss,heapUsedBytes:usage.heapUsed,heapTotalBytes:usage.heapTotal,arrayBuffersBytes:usage.arrayBuffers,cpuPercent:elapsed>0?(delta.user+delta.system)/10/elapsed:null};};
+  const music=createMusicAdapter(engines.music,{clock:config.clock??(()=>now),bytes:bytes=>Buffer.from(bytes.buffer,bytes.byteOffset,bytes.byteLength),strategy:config.strategy,lowEnd:config.lowEnd!==false,
     enhanced:config.enhancedMusic===true,authorisedPcm:config.authorisedPcm===true,provenance:engines.musicProvenance});
   const runtime=new LightworksRuntime(music,{delayMs:config.delayMs??0});
   const sessions=new Map();
@@ -45,11 +45,11 @@ export function createEngineHarness(engines, config) {
   function prepare(spec){
     if(typeof spec.id!=='string'||!spec.id||spec.id.length>100)throw Error('Invalid interpretation ID');
     const maxFps=spec.maxFps??30;
-    if(!Number.isFinite(maxFps)||maxFps<=0||maxFps>30)throw Error('Invalid service interpretation FPS (maximum 30)');
+    if(!Number.isFinite(maxFps)||maxFps<=0||maxFps>60)throw Error('Invalid service interpretation FPS (maximum 60)');
     const layout=spec.layout===undefined?null:defineLayout(spec.layout);
     if(layout&&layout.points.length>1000)throw Error('Local service supports up to 1000 points per session');
     const geometry=layout?performancePoints(layout):points;
-    const target=new DiagnosticTarget();
+    const target=new DiagnosticTarget(config.realtime===true&&config.displayOnly===true);
     let adapter,ambient;
     if(spec.gallery)ambient=repertoire.createGallerySession(spec.gallery,geometry);
     else {
@@ -74,10 +74,12 @@ export function createEngineHarness(engines, config) {
   try{configure(config.sessions);}catch(e){runtime.close();throw e;}
   function paintAmbient(at){
     for(const [id,s] of sessions)if(s.ambient&&!s.error&&at>=s.next){
-      s.next=at+1000/s.maxFps;
+      const interval=1000/s.maxFps;
+      if(!Number.isFinite(s.next))s.next=at;
+      s.next+=Math.max(1,Math.floor((at-s.next)/interval)+1)*interval;
       try{
         const frame=s.ambient.paint(at);
-        s.target.submit({...frame,sessionId:id,epoch:runtime.diagnostics().epoch,evidenceAt:at,presentationAt:at,submittedAt:at,source:'ambient'});
+        s.target.submit({...frame,sessionId:id,epoch:runtime.epoch,evidenceAt:at,presentationAt:at,submittedAt:at,source:'ambient'});
         s.frames++;s.recent=s.recent.filter(t=>t>=at-1000);s.recent.push(at);
       }catch(e){s.error=e.message;s.target.clear();}
     }
@@ -85,8 +87,12 @@ export function createEngineHarness(engines, config) {
   return {
     configure,
     ingest(bytes,readEndMs,receivedAt,streamId='harness',firstFrame){now=receivedAt;runtime.ingest({bytes,readEndMs,streamId,firstFrame},now);},
-    tick(at){now=at;runtime.tick(now);paintAmbient(now);return this.snapshot();},
-    snapshot(){const diagnostics=runtime.diagnostics();return {diagnostics:{...diagnostics,sessions:[...diagnostics.sessions,...[...sessions].filter(([,s])=>s.ambient).map(([id,s])=>({id,source:'ambient',frames:s.frames,fps:s.recent.filter(t=>t>=now-1000).length,errors:s.error?1:0,lastError:s.error,cleared:!s.target.frame}))],resources:resources()},outputs:[...sessions.values()].map(s=>s.target.summary(config.compactOutputSummaries!==true)),frames:[...sessions.values()].map(s=>{const f=s.target.frame;if(!f)return null;const payload=config.displayOnly===true?{sessionId:f.sessionId,epoch:f.epoch,pixels:f.pixels,evidenceAt:f.evidenceAt,presentationAt:f.presentationAt,submittedAt:f.submittedAt,source:f.source,metadata:{compositionId:f.metadata?.compositionId,paletteId:f.metadata?.paletteId,recipeId:f.metadata?.recipeId}}:f;return {...payload,mapping:s.mapping,revision:s.spec.revision};})};},
+    advance(at){now=at;runtime.tick(now);paintAmbient(now);},
+    tick(at){this.advance(at);return this.snapshot();},
+    diagnostics(includeTimings=true){const diagnostics=runtime.diagnostics(includeTimings);return {...diagnostics,sessions:[...diagnostics.sessions,...[...sessions].filter(([,s])=>s.ambient).map(([id,s])=>({id,source:'ambient',frames:s.frames,fps:s.recent.filter(t=>t>=now-1000).length,errors:s.error?1:0,lastError:s.error,cleared:!s.target.frame}))],resources:resources()};},
+    frameKey(){return JSON.stringify([...sessions.values()].map(s=>[s.spec.id,s.spec.revision,s.target.sequence,!!s.target.frame]));},
+    frames(){return [...sessions.values()].map(s=>{const f=s.target.frame;if(!f)return null;const payload=config.displayOnly===true?{sessionId:f.sessionId,epoch:f.epoch,pixels:f.pixels,evidenceAt:f.evidenceAt,presentationAt:f.presentationAt,submittedAt:f.submittedAt,sequence:s.target.sequence,source:f.source,metadata:{compositionId:f.metadata?.compositionId,paletteId:f.metadata?.paletteId,recipeId:f.metadata?.recipeId}}:f;return {...payload,mapping:s.mapping,revision:s.spec.revision};});},
+    snapshot(){return {diagnostics:this.diagnostics(false),outputs:[...sessions.values()].map(s=>s.target.summary(config.compactOutputSummaries!==true)),frames:this.frames()};},
     reset(){runtime.reset();for(const s of sessions.values())if(s.ambient){s.ambient.reset();s.target.clear();s.next=-Infinity;s.error=null;s.recent=[];}},
     close(){runtime.close();for(const s of sessions.values())s.target.clear();sessions.clear();}
   };

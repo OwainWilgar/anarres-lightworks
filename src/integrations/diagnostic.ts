@@ -21,7 +21,16 @@ export function fixturePerformance(): PerformanceAdapter {
 /** Minimal harness sink; no competing virtual-lighting or native-art implementation. */
 export class DiagnosticTarget implements OutputTarget {
   private current:OutputFrame|null=null;
-  submit(frame:OutputFrame){this.current=structuredClone(frame);}
+  sequence=0;
+  constructor(private displayOnly=false){}
+  submit(frame:OutputFrame){
+    if(this.displayOnly){
+      const {score:_score,metadata,...rest}=frame;
+      const m=metadata as {compositionId?:string;paletteId?:string;recipeId?:string}|undefined;
+      this.current=structuredClone({...rest,metadata:{compositionId:m?.compositionId,paletteId:m?.paletteId,recipeId:m?.recipeId}});
+    }else this.current=structuredClone(frame);
+    this.sequence++;
+  }
   clear(){this.current=null;}
   get frame(){return this.current;}
   summary(details=true){

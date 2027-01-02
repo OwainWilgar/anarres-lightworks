@@ -18,8 +18,8 @@ function quantum(p,frames=128) {
 test('worklet real processor module: exact blocks, transfer pool, dropped sequence, gate flush',()=>{
   const p=new Processor();
   gate(p,1);
-  for(let i=0;i<8*6;i++) quantum(p);
-  assert.equal(p.messages.length,4);
+  for(let i=0;i<8*10;i++) quantum(p);
+  assert.equal(p.messages.length,8);
   assert.equal(p.messages[0].firstFrame,0);
   assert.equal(p.messages[1].firstFrame,1024);
   assert.equal(p.messages[0].buffer.byteLength,4096);
@@ -27,11 +27,11 @@ test('worklet real processor module: exact blocks, transfer pool, dropped sequen
   const buffer=p.messages[0].buffer;
   p.port.onmessage({data:{type:'recycle',buffer}});
   for(let i=0;i<8;i++) quantum(p);
-  assert.equal(p.messages.at(-1).sequence,7);
+  assert.equal(p.messages.at(-1).sequence,11);
   p.port.onmessage({data:{type:'recycle',buffer:p.messages.at(-1).buffer}});
   quantum(p,127); gate(p,2,false); quantum(p,129);
   gate(p,3); for(let i=0;i<4;i++) quantum(p,256);
   assert.equal(p.messages.at(-1).epoch,3);
   assert.equal(p.messages.at(-1).sequence,1);
-  assert.equal(p.messages.at(-1).firstFrame,7*1024+256);
+  assert.equal(p.messages.at(-1).firstFrame,11*1024+256);
 });

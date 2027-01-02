@@ -5,3 +5,5 @@ dist/
 upstream/
 
 browser-evidence*/
+
+examples/virtual-lighting/optical-evidence/

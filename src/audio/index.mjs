@@ -1,3 +1,4 @@
+import {SampleWindow} from '../application/metrics.mjs';
 import { BLOCK_FRAMES, FORMAT, SAMPLE_RATE, measurePcm, encodeStereo } from './pcm.mjs';
 import { audioInputs, capabilities, describeError, requestCapture, stopStream, validateDisplay } from './sources.mjs';
 import { createDemoBuffer } from './demo.mjs';
@@ -43,6 +44,7 @@ export class BrowserAudio {
     this.deviceChanged = () => this.patch({deviceRevision: this.state.deviceRevision + 1});
     this.devices?.addEventListener?.('devicechange', this.deviceChanged);
   }
+  timings(){return {deliveryLagMs:this.deliveryTimes?.summary(),receiveMs:this.receiveTimes?.summary()};}
   get status() {
     const state = {...this.state, rms: [...this.state.rms], peak: [...this.state.peak]};
     if (state.phase === 'running') {
@@ -263,6 +265,8 @@ export class BrowserAudio {
   receive(s, data) {
     if (data?.type !== 'pcm' || !(data.buffer instanceof ArrayBuffer)) return;
     const buffer = data.buffer;
+    const started=now();
+    this.deliveryTimes??=new SampleWindow(2048);this.receiveTimes??=new SampleWindow(2048);
     try {
       if (!this.active(s) || !s.gated || data.epoch !== s.epoch || buffer.byteLength !== BLOCK_FRAMES * 4) return;
       const readEndMs = now();
@@ -270,6 +274,7 @@ export class BrowserAudio {
       const estimatedEndMs = s.anchor + (data.firstFrame + BLOCK_FRAMES) * 1000 / SAMPLE_RATE;
       // Relative context clock estimate, not physical source-to-speaker latency.
       const deliveryLagMs = Math.max(0, readEndMs - estimatedEndMs);
+      this.deliveryTimes.add(deliveryLagMs);
       const missed = Math.max(0, data.sequence - s.lastSequence - 1);
       const gap = missed > 0 || (s.lastFrame !== null && data.firstFrame !== s.lastFrame + BLOCK_FRAMES);
       s.lastSequence = data.sequence; s.lastFrame = data.firstFrame;
@@ -287,7 +292,8 @@ export class BrowserAudio {
         estimatedStartMs: estimatedEndMs - durationMs, estimatedEndMs, readEndMs, pcm}); }
       catch { this.state.consumerErrors++; this.boundary(s, 'consumer-error', true); }
     } finally {
-      // The worklet holds only four blocks; recycle even rejected messages.
+      // The worklet holds only eight blocks; recycle even rejected messages.
+      this.receiveTimes.add(now()-started);
       if (this.active(s)) s.node.port.postMessage({type: 'recycle', buffer}, [buffer]);
     }
   }

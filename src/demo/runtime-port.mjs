@@ -45,7 +45,8 @@ export function createLocalRuntimeBackend({catalogue, createRuntime, createPerfo
  */
 export function frameForLayout(frame,layout,effectId) {
   if(!frame?.pixels || frame.pixels.length!==layout.points.length)throw Error('Engine output does not match configured layout');
-  return {at:frame.presentationAt,effectId,groupId:layout.id,mappingRevision:layout.revision,pixels:frame.pixels};
+  if(frame.mapping && (frame.mapping.id!==layout.id||frame.mapping.revision!==layout.revision))throw Error('Engine output mapping does not match configured layout');
+  return {at:frame.presentationAt,effectId,groupId:layout.id,mappingRevision:layout.revision,pixels:frame.pixels,rgbw:frame.rgbw,sequence:frame.sequence,browserEvidenceAt:frame.browserEvidenceAt,browserReceivedAt:frame.browserReceivedAt};
 }
 export function normalizeCatalogue(entries) {
   return entries.filter(e=>typeof e.id==='string'&&Array.isArray(e.palettes)&&e.palettes.length)

@@ -66,7 +66,7 @@ export async function createServiceRuntimeBackend({client=new ServiceRuntimeClie
           clear((desired??[]).filter(old=>!checked.some(s=>s.id===old.id&&s.revision===old.revision)));generation++;desired=checked;phase='preparing';if(!client.configure){ready=false;live.fence();}schedule();
         },
         ingest(block){if(closed)return;if(ready)live.ingest(block);else discarded++;},
-        tick(){/* live service owns ordered 25 ms pump, independent of UI animation */},
+        tick(){/* live service owns PCM ingress and presentation scheduling, independent of UI animation */},
         reset(){if(closed)return;live.fence();clear(desired);},
         diagnostics(){return {...last,servicePhase:phase,reconfigurationDrops:discarded};},
         close(){

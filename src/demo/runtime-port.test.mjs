@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createLocalRuntimeBackend,frameForLayout,normalizeCatalogue} from './runtime-port.mjs';
-import {wall,curtain,defineLayout,performancePoints,adaptPerformanceFrame} from '../outputs/virtual-lighting/index.mjs';
+import {physicalWall,wall,curtain,defineLayout,performancePoints,adaptPerformanceFrame} from '../outputs/virtual-lighting/index.mjs';
 import {decodeCapture,diagnosticFrame} from '../../examples/virtual-lighting/fixtures.mjs';
 import {readFile} from 'node:fs/promises';
 
@@ -27,6 +27,7 @@ test('OutputFrame layout binding checks pixel count and preserves pixel values',
  assert.equal(frame.pixels,pixels);
  assert.deepEqual(adaptPerformanceFrame(frame,wall).pixels[0],[1,2,3,4]);
  assert.throws(()=>frameForLayout({pixels,presentationAt:2},curtain,'test'),/does not match/);
+ assert.throws(()=>frameForLayout({pixels,presentationAt:2,mapping:{id:wall.id,revision:wall.revision}},physicalWall,'test'),/mapping does not match/);
 });
 test('one shared runtime receives PCM once; sessions have independent configs and replace on layout revision',()=>{
  const calls=[],active=new Map();

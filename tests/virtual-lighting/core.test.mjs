@@ -52,6 +52,10 @@ test('two instances coalesce frames, resize, select and dispose independently',(
   a.setFrame(diagnosticFrame(wall,1));a.setFrame(diagnosticFrame(wall,2));assert.equal(callbacks.size,2);assert.equal(a.frame.at,2000);assert.equal(b.frame,null);
   for(const [id,fn] of [...callbacks]){callbacks.delete(id);fn();}
   assert.equal(a.canvas.width,1000);assert.equal(a.canvas.height,600);
+  assert.equal(a.diagnostics().uniqueFrames,1);assert.equal(a.diagnostics().coalesced,1);
+  a.setFrame({...diagnosticFrame(wall,3),browserEvidenceAt:performance.now()-300,browserReceivedAt:performance.now()});
+  for(const [id,fn] of [...callbacks]){callbacks.delete(id);fn();}
+  assert.equal(a.frame,null);assert.equal(a.diagnostics().staleBeforeDraw,1);assert.equal(a.diagnostics().uniqueFrames,1);
   const p=project(wall,500,300).points[0];assert.equal(a.hitTest(p.x,p.y,500,300),0);
   a.setLayout(layouts[1]);assert.equal(a.frame,null);a.dispose();assert.equal(callbacks.size,0);b.dispose();
 });

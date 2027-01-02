@@ -1,15 +1,17 @@
 import { BLOCK_FRAMES, encodeStereo } from './pcm.mjs';
 
-/** Four transferable buffers bound outstanding main-thread messages. A stalled
+const POOL_BLOCKS=8;
+
+/** Eight transferable buffers bound outstanding main-thread messages. A stalled
  * consumer drops complete blocks rather than growing a queue. No audio logging. */
 class PcmTap extends AudioWorkletProcessor {
   constructor() {
     super();
-    this.pool = Array.from({length: 4}, () => new ArrayBuffer(BLOCK_FRAMES * 4));
+    this.pool = Array.from({length: POOL_BLOCKS}, () => new ArrayBuffer(BLOCK_FRAMES * 4));
     this.active = false; this.epoch = 0; this.sequence = 0;
     this.offset = 0; this.view = null; this.firstFrame = 0;
     this.port.onmessage = ({data}) => {
-      if (data.type === 'recycle' && data.buffer?.byteLength === BLOCK_FRAMES * 4 && this.pool.length < 4)
+      if (data.type === 'recycle' && data.buffer?.byteLength === BLOCK_FRAMES * 4 && this.pool.length < POOL_BLOCKS)
         this.pool.push(data.buffer);
       if (data.type === 'gate') {
         if (this.view) this.pool.push(this.view.buffer);

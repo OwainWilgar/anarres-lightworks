@@ -7,14 +7,20 @@ A local laptop demonstration of Anarres virtual lighting: real Music analysis, i
 Requirements: Node.js 22+, npm, Git, an up-to-date desktop Chrome or Edge browser, and authorised GitHub access to the private Music and Performance repositories.
 
 ```sh
-git clone --branch feat/lightworks-laptop-demo https://github.com/OwainWilgar/anarres-lightworks.git
+git clone --branch feat/lightworks-consolidated-v2 https://github.com/OwainWilgar/anarres-lightworks.git
 cd anarres-lightworks
 node tools/setup-laptop.mjs
+npm test
 npm run smoke:engines
+npm run smoke:service
 npm start
 ```
 
 Open **http://127.0.0.1:4173/**. The setup helper clones separate pinned engine worktrees into the ignored `upstream/` directory, installs/builds each and creates the ignored `lightworks.local.json` configuration. It refuses to overwrite existing configuration or a dirty/wrong-revision engine checkout. It uses your own Git authentication; it never asks for or stores credentials. If Git denies access, complete authentication using your usual Git tooling, then retry. A partially cloned checkout may need attention before retrying; do not delete existing development work.
+
+### Safe upgrade from laptop-demo
+
+Keep your existing checkout, local configuration and engine worktrees intact. Stop its local service and clone this branch into a new sibling directory (e.g. `anarres-lightworks-v2`); run setup there. See [consolidated report](docs/CONSOLIDATED_V2.md) for the rollback and acceptance procedure.
 
 ### Existing authorised builds / manual setup
 
@@ -32,7 +38,9 @@ In each private checkout use its normal install/build commands (`npm ci` if a lo
 npm ci
 cp lightworks.config.example.json lightworks.local.json
 # Edit the local entrypoint paths and revision labels for your pinned builds.
+npm test
 npm run smoke:engines
+npm run smoke:service
 npm start
 ```
 
@@ -73,3 +81,8 @@ The service listens on **127.0.0.1 only**, protects session POSTs with exact Hos
 Read [Stage 3 verification and laptop acceptance](docs/STAGE3.md), [repertoire interface](docs/repertoire/README.md), [Stage 2E integration](docs/STAGE2E.md) and [reusable virtual lighting](docs/virtual-lighting/README.md).
 
 See [authoritative parity](docs/AUTHORITATIVE_PARITY.md) for the integrated source pins, exact wall geometry, replay evidence and remaining deployment checks.
+## Realtime branch
+
+See [Realtime execution and benchmark acceptance](docs/REALTIME.md) for the independent 60 Hz service schedule, binary transport, measured limitations and desktop validation procedure.
+
+See [Consolidated v2](docs/CONSOLIDATED_V2.md) for reconciliation, final verification, safe desktop upgrade and local acceptance.

@@ -1,7 +1,8 @@
+import {TimingWindow} from './timing.js';
 import type { AttackPacket, CaptureChunk, MusicAdapter, MusicPacket, PresentedEvidence, SessionSpec } from '../contracts/index.js';
 
 type Counters = { ingested: number; analysed: number; invalid: number; dropped: number; attacks: number; analysisErrors: number; intelligenceFrames: number; analysisMs: number; queueDepth: number };
-type Session = SessionSpec & { lastPaint: number; nextPaint: number; lastEvidence: number; frames: number; dropped: number; errors: number; lastError: string | null; paintMs: number; latencyMs: number | null; cleared: boolean; recent: number[] };
+type Session = SessionSpec & { lastPaint: number; nextPaint: number; lastEvidence: number; frames: number; dropped: number; errors: number; lastError: string | null; paintMs: number; latencyMs: number | null; cleared: boolean; recent: number[]; paintTimes:TimingWindow; observeTimes:TimingWindow; latencyTimes:TimingWindow; intervalTimes:TimingWindow };
 type Queued<T> = { value: T; received: number };
 const validTime = (n: number) => Number.isFinite(n) && n >= 0;
 const validSeq = (n: number) => Number.isSafeInteger(n) && n >= 1;
@@ -28,13 +29,18 @@ export class LightworksRuntime {
   private health: 'ready' | 'error' | 'closed' = 'ready';
   private lastError: string | null = null;
   private counters: Counters = { ingested: 0, analysed: 0, invalid: 0, dropped: 0, attacks: 0, analysisErrors: 0, intelligenceFrames: 0, analysisMs: 0, queueDepth: 0 };
+  private analysisTimes=new TimingWindow();
+  private intelligenceTimes=new TimingWindow();
+  private tickTimes=new TimingWindow();
+  private queueHighWater=0;
+  get epoch(){return this.generation;}
   readonly delayMs: number;
   readonly maxAgeMs: number;
   private capacity: number;
   private tolerance: number;
   private measure: () => number;
   constructor(private music: MusicAdapter, options: RuntimeOptions = {}) {
-    this.delayMs = options.delayMs ?? 60;
+    this.delayMs = options.delayMs ?? 0;
     this.maxAgeMs = options.maxAgeMs ?? 250;
     this.capacity = options.queueCapacity ?? 128;
     this.tolerance = options.gapToleranceMs ?? 5;
@@ -57,7 +63,7 @@ export class LightworksRuntime {
     const fps = spec.maxFps ?? 30;
     if (!Number.isFinite(fps) || fps <= 0 || fps > 60) throw Error('Invalid FPS');
     spec.performance.reset(); spec.target.clear(this.generation);
-    this.sessions.set(spec.id, {...spec, maxFps: fps, lastPaint: -Infinity, nextPaint: -Infinity, lastEvidence: -1, frames: 0, dropped: 0, errors: 0, lastError: null, paintMs: 0, latencyMs: null, cleared: true, recent: []});
+    this.sessions.set(spec.id, {...spec, maxFps: fps, lastPaint: -Infinity, nextPaint: -Infinity, lastEvidence: -1, frames: 0, dropped: 0, errors: 0, lastError: null, paintMs: 0, latencyMs: null, cleared: true, recent: [],paintTimes:new TimingWindow(),observeTimes:new TimingWindow(),latencyTimes:new TimingWindow(),intervalTimes:new TimingWindow()});
   }
   removeSession(id: string) {
     const s = this.sessions.get(id); if (!s) return;
@@ -127,13 +133,15 @@ export class LightworksRuntime {
         this.lastAttackSequence = a.sequence; this.lastAttackAt = a.estimatedAt;
         this.counters.attacks++; this.attacks.push({value: structuredClone(a), received: receivedAt});
       }
+      this.queueHighWater=Math.max(this.queueHighWater,this.packets.length);
       if (this.packets.length > this.capacity || this.attacks.length > this.capacity) this.reset();
     } catch(e) { this.fence(); this.health = 'error'; this.lastError = message(e); throw e; }
-    finally { this.counters.analysisMs = this.measure() - before; }
+    finally { this.counters.analysisMs = this.measure() - before;this.analysisTimes.add(this.counters.analysisMs); }
   }
   /** Advance evidence at its own cadence, then paint every independent session
    * against the same presentation instant. A slow sink must not block here. */
   tick(now: number) {
+    const tickStart=this.measure();
     this.clock(now);
     // A disappeared source must not retain Music history into resumed audio.
     if (this.health === 'ready' && this.lastEnd !== null && now - this.lastEnd > this.maxAgeMs) this.reset();
@@ -145,15 +153,19 @@ export class LightworksRuntime {
       this.packets.shift();
       if (now - p.raw.at > this.maxAgeMs) { this.counters.dropped++; continue; }
       let intelligence: unknown;
+      const intelligenceStart=this.measure();
       try { intelligence = this.music.present?.(p, now); }
       catch { this.counters.analysisErrors++; }
+      finally{this.intelligenceTimes.add(this.measure()-intelligenceStart);}
       if(intelligence !== undefined) this.counters.intelligenceFrames++;
       const evidence = {packet:p, availableAt:Math.max(q.received, p.readEndMs, p.raw.at), presentedAt:now, intelligence};
       this.latest = evidence;
       for (const s of this.sessions.values()) {
         if(s.lastError) continue;
+        const observeStart=this.measure();
         try { s.performance.observe(structuredClone(evidence)); s.lastEvidence = p.raw.at; }
         catch(e) { this.failSession(s,e); }
+        finally{s.observeTimes.add(this.measure()-observeStart);}
       }
     }
     this.attacks = this.attacks.filter(q => now - q.value.estimatedAt <= this.maxAgeMs);
@@ -178,19 +190,21 @@ export class LightworksRuntime {
       try {
         const frame = s.performance.paint({epoch:this.generation, presentationAt:target, now, evidence:structuredClone(p), attacks:structuredClone(attacks)});
         s.target.submit({...frame, sessionId:s.id, epoch:this.generation, evidenceAt:p.packet.raw.at, evidence:structuredClone(p.packet.projected), presentationAt:target, submittedAt:now});
-        s.lastPaint = target; s.frames++; s.cleared = false; s.latencyMs = now - p.packet.raw.at;
+        if(Number.isFinite(s.lastPaint))s.intervalTimes.add(target-s.lastPaint);
+        s.lastPaint = target; s.frames++; s.cleared = false; s.latencyMs = now - p.packet.raw.at;s.latencyTimes.add(s.latencyMs);
         s.recent.push(now); s.recent = s.recent.filter(t => t >= now - 1000);
       } catch(e) { this.failSession(s,e); }
-      finally { s.paintMs = this.measure() - before; }
+      finally { s.paintMs = this.measure() - before;s.paintTimes.add(s.paintMs); }
     }
+    this.tickTimes.add(this.measure()-tickStart);
   }
   private failSession(s:Session,e:unknown) { s.errors++; this.clearSession(s); s.lastError = message(e); }
-  diagnostics() {
+  diagnostics(includeTimings=true) {
     return {epoch:this.generation, producerEpoch:this.producerEpoch, health:this.health, lastError:this.lastError,
-      music:this.music.identity, ...this.counters, queueDepth:this.packets.length, attackDepth:this.attacks.length,
+      music:this.music.identity, ...this.counters, ...(includeTimings?{timing:{analysisMs:this.analysisTimes.summary(),intelligenceMs:this.intelligenceTimes.summary(),tickMs:this.tickTimes.summary(),queueHighWater:this.queueHighWater}}:{}), queueDepth:this.packets.length, attackDepth:this.attacks.length,
       sessions:[...this.sessions.values()].map(s=>({id:s.id, performance:s.performance.identity, frames:s.frames,
         dropped:s.dropped, errors:s.errors, lastError:s.lastError, paintMs:s.paintMs, latencyMs:s.latencyMs,
-        fps:s.recent.filter(t=>t>=this.lastNow-1000).length, cleared:s.cleared}))};
+        fps:s.recent.filter(t=>t>=this.lastNow-1000).length, cleared:s.cleared,...(includeTimings?{timing:{paintMs:s.paintTimes.summary(),observeMs:s.observeTimes.summary(),latencyMs:s.latencyTimes.summary(),intervalMs:s.intervalTimes.summary()}}:{})}))};
   }
   close() {
     if(this.closed) return;
