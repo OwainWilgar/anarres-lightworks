@@ -1,5 +1,5 @@
 import {BrowserAudio,capabilities} from '../audio/index.mjs';
-import {VirtualLightingRenderer,layouts,parseLayout,performancePoints,defineLayout,stripPoints} from '../outputs/virtual-lighting/index.mjs';
+import {DEFAULT_OPTICS,VirtualLightingRenderer,layouts,parseLayout,performancePoints,defineLayout,stripPoints} from '../outputs/virtual-lighting/index.mjs';
 import {decodeCapture,diagnosticFrame} from '../../examples/virtual-lighting/fixtures.mjs';
 import {createCreativeEditor} from './creative-controls.mjs';
 import {frameForLayout,normalizeCatalogue} from './runtime-port.mjs';
@@ -74,13 +74,12 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
     const node=document.createElement('article');node.className='panel';
     node.innerHTML=`<header class="panel-head"><strong>${i?'Interpretation B':'Interpretation A'}</strong><span class="panel-type"></span></header><div class="canvas-wrap"><canvas role="img" aria-label="Ordered virtual lighting emitters"></canvas></div><div class="panel-config"><label>${isReal?'Composition':'Preview source'}<select class="composition"></select></label><label class="palette-label">Palette<select class="palette"></select></label><label class="mode-label">Interpretation<select class="intelligence"></select></label><label>Presentation<select class="presentation"><option value="perceptual">Perceptual</option><option value="technical">Technical</option></select></label><label class="advanced">Brightness <output>100%</output><input class="brightness" type="range" min="1" max="100" value="100"></label><label class="advanced">Energy<input class="energy" type="range" min="-1" max="1" step=".1" value="0"></label><label class="advanced">Movement<input class="movement" type="range" min="-1" max="1" step=".1" value="0"></label><div class="feature-controls advanced"></div></div>`;
     $('panels').append(node);
-    const q=s=>node.querySelector(s), p={id:'panel-'+i,node,renderer:new VirtualLightingRenderer(q('canvas'),layout,{exposure:2.5,maxDpr:1.5}),composition:q('.composition'),palette:q('.palette'),mode:q('.intelligence'),presentation:q('.presentation'),brightness:q('.brightness'),energy:q('.energy'),movement:q('.movement'),type:q('.panel-type'),head:q('.panel-head'),featureBox:q('.feature-controls'),features:new Map(),revision:++revision,previewKey:null};
+    const q=s=>node.querySelector(s), p={id:'panel-'+i,node,renderer:new VirtualLightingRenderer(q('canvas'),layout,{maxDpr:1.5}),composition:q('.composition'),palette:q('.palette'),mode:q('.intelligence'),presentation:q('.presentation'),brightness:q('.brightness'),energy:q('.energy'),movement:q('.movement'),type:q('.panel-type'),head:q('.panel-head'),featureBox:q('.feature-controls'),features:new Map(),revision:++revision,previewKey:null};
     if(rich){
       const config=q('.panel-config');config.replaceChildren();
       p.editor=createCreativeEditor(config,backend,{index:i,onChange:()=>changed(p),onError:error});
       p.composition=p.editor.composition;
       const presentation=document.createElement('label');presentation.append('Presentation',p.presentation);config.append(presentation);
-      const exposure=document.createElement('label'),exposureInput=document.createElement('input');exposureInput.type='range';Object.assign(exposureInput,{min:.5,max:4,step:.25,value:2.5});exposure.append('Screen exposure (perceptual)',exposureInput);config.querySelector('.creative-details').append(exposure);exposureInput.oninput=()=>p.renderer.setOptions({exposure:+exposureInput.value});
       const layoutLabel=document.createElement('label'),layoutSelect=document.createElement('select');
       layoutLabel.append('Interpretation layout',layoutSelect);config.append(layoutLabel);p.layoutSelect=layoutSelect;
       fill(layoutSelect,available,layout.id);layoutSelect.onchange=()=>{p.layout=available.find(l=>l.id===layoutSelect.value);p.renderer.setLayout(p.layout);changed(p);};
@@ -92,6 +91,14 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
       q('.palette-label').hidden=true;q('.mode-label').hidden=true;
       node.querySelectorAll('.advanced').forEach(e=>e.hidden=true);
     }
+    const optics=document.createElement('details');optics.className='creative-details';
+    const summary=document.createElement('summary');summary.textContent='Optical calibration (display only)';optics.append(summary);
+    for(const [key,label,min,max,step] of [['exposure','Exposure',.25,4,.05],['emitterScale','Emitter scale',.5,2,.05],['glow','Local illumination',0,2,.05],['collective','Collective illumination',0,2,.05],['reflection','Surface reflection',0,2,.05],['response','Channel response exponent',.5,2,.05]]){
+      const field=document.createElement('label'),input=document.createElement('input'),value=document.createElement('output');
+      Object.assign(input,{type:'range',min,max,step,value:DEFAULT_OPTICS[key]});value.textContent=input.value;
+      field.append(label,' ',value,input);optics.append(field);input.oninput=()=>{value.textContent=input.value;p.renderer.setOptions({[key]:+input.value});};
+    }
+    q('.panel-config').append(optics);
     p.presentation.value='perceptual';p.layout=layout;
     p.renderer.setOptions({mode:p.presentation.value});
     p.presentation.onchange=()=>p.renderer.setOptions({mode:p.presentation.value});
@@ -125,7 +132,7 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
     const label=isReal?(runtimeFailed?'ENGINE UNAVAILABLE':'LIVE ENGINE'):labels.every(l=>l==='Recorded engine output')?'RECORDED ENGINE OUTPUT':labels.every(l=>l==='Diagnostic fixture')?'DIAGNOSTIC FIXTURE':'MIXED PREVIEW SOURCES';
     $('provenance').textContent=label;$('provenance').classList.toggle('real',isReal&&!runtimeFailed);
     $('fullscreen-label').textContent=label+' · '+layout.name;
-    $('note').textContent=isReal?'Classic Music analysis · Performance intelligence is selected per interpretation. Perceptual adds display-only glow; Technical shows direct RGBW. '+backend.provenance:
+    $('note').textContent=isReal?'Classic Music analysis · Performance intelligence is selected per interpretation. Perceptual models emitted and reflected light; Technical shows direct RGBW. '+backend.provenance:
       'Preview only · recorded Performance captures are not music-reactive. Diagnostic fixtures are not compositions. Audio acquisition is independent until a real runtime is connected.';
     $('preview-toggle').textContent=(isReal?renderEnabled:previewPlaying)?(isReal?'Freeze display':'Pause preview'):(isReal?'Resume display':'Play preview');
     $('preview-toggle').setAttribute('aria-pressed',String(isReal?renderEnabled:previewPlaying));
@@ -168,7 +175,7 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
 
       for(const session of d?.sessions??[])if(session.lastError)error(session.id+': '+session.lastError);
       if($('diagnostics').parentElement.open){
-        $('diagnostics').textContent=JSON.stringify({audio:{phase:s.phase,signal:s.signal,blocks:s.blocks,dropped:s.dropped,deliveryLagMs:s.deliveryLagMs},runtime:d??'No real runtime configured',panels:panes.map(p=>({id:p.id,layout:(p.layout??layout).id,points:(p.layout??layout).points.length,paintMs:+p.renderer.lastPaintMs.toFixed(2),source:p.type.textContent}))},null,2);
+        $('diagnostics').textContent=JSON.stringify({audio:{phase:s.phase,signal:s.signal,blocks:s.blocks,dropped:s.dropped,deliveryLagMs:s.deliveryLagMs},runtime:d??'No real runtime configured',panels:panes.map(p=>({id:p.id,layout:(p.layout??layout).id,points:(p.layout??layout).points.length,paintMs:+p.renderer.lastPaintMs.toFixed(2),gpuMs:p.renderer.lastGpuMs,renderer:p.renderer.backend,opticalError:p.renderer.opticalError,source:p.type.textContent}))},null,2);
       }
     }
     last=now;raf=requestAnimationFrame(tick);

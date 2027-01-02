@@ -1,6 +1,6 @@
 # Virtual lighting output
 
-Dependency-free ES modules, Canvas 2D, no hardware, no audio capture, no musical inference. The host owns presentation timestamps, engine lifecycle, selection and routing. This output directory is independent of screen-native art and the main runtime.
+Dependency-free ES modules, WebGL2 with Canvas 2D technical view and fallback, no hardware, no audio capture, no musical inference. The host owns presentation timestamps, engine lifecycle, selection and routing. This output directory is independent of screen-native art and the main runtime.
 
 ## Run
 
@@ -12,7 +12,7 @@ python3 -m http.server 8080
 node --test tests/virtual-lighting/*.test.mjs
 ```
 
-No package installation/build required for demo/tests (Node 22+ recommended). Browser ES modules, ResizeObserver, Canvas 2D, file import, fullscreen support. Pause/resume, source and layout selection, glow, geometry connections, indices, click-to-inspect original RGBW, isolated concurrent technical/perceptual views, and custom layout JSON import/export. Reduced-motion preference starts paused. Local server necessary for ES modules and JSON fetch.
+No package installation/build required for demo/tests (Node 22+ recommended). Browser ES modules, ResizeObserver, WebGL2 or Canvas 2D, file import, fullscreen support. Pause/resume, source and layout selection, glow, geometry connections, indices, click-to-inspect original RGBW, isolated concurrent technical/perceptual views, and custom layout JSON import/export. Reduced-motion preference starts paused. Local server necessary for ES modules and JSON fetch.
 
 ## Upstream investigation (December 2026)
 
@@ -71,14 +71,12 @@ FrameIntent shape: {at: nonnegative number (ms in host epoch), groupId, mappingR
 
 ## Presentation and fidelity
 
-Technical mode paints channel values as display RGB and shows unlit housings with no halo or exposure curve. Both modes approximate W with [255,183,115] (unmeasured warm emitter additive RGB, clipped to display range; configurable). Perceptual mode applies hue-ratio-preserving brightness exposure (scale peak by power 0.52), additive bounded radial halos and neutral wall framing, not changes to frame bytes. No fake points, motion smoothing, fixture animation or music interpretation. RGB-to-screen transfer, emitter radius, optical glow, wall background and warm-white colour are illustrative; no photometric/spectral calibration or real room reconstruction. Raw inspection always shows original RGBW. Technical mode is not a calibrated photometer.
-
-Canvas 2D chosen for dependency-free 250-point workloads; only O(N) point passes, capped DPR, no per-emitter DOM, latest-frame rAF scheduling. For thousands of points or high refresh/DPR, consider a batched WebGL sprite renderer behind the same layout/frame contract; not benchmarked.
+Technical mode paints direct display RGB with unlit housings and inspection overlays, no optical exposure. Perceptual mode defaults to a four-scale, additive linear-light model: core, local halo, collective illumination and surface reflection. See [perceptual illumination](PERCEPTUAL.md) for configuration, verification and evidence. No synthetic flicker, no persistence, no musical interpretation. The Canvas 2D fallback/export approximates optical footprints, but blends in display space rather than floating-point linear light.
 
 ## Captures and visual evidence
 
 Two real upstream ambient renderEffect captures (`aurora`, `colour-tides`) from pinned December 11 code executed locally with Node type stripping (only relative import extension resolution adjusted outside this repo). Each contains 72 frames at 12 fps on demo geometry, 45% upstream brightness setting, with lossless base64 RGBA-like **RGBW** bytes; six-second loops may jump at seams. These are actual Performance effect-kernel output, not a connected live musical performance or CompositionProgram transaction. No upstream engine source is vendored. Recreate using `capture-upstream.mjs` and local built Performance module. Diagnostic waves/primary channels/chase are explicitly illustrative and can run on arbitrary layouts. Captures are only selectable on matching wall geometry.
 
-[Render evidence](render-evidence.jpg) uses the actual shared Canvas paint implementation via native Canvas 2D, with an upstream Colour Tides frame, technical reference and illustrative curtain. It is not a browser screenshot. Browser executable unavailable in test environment, so interactive browser/Fullscreen/mobile behavior remains unverified. Optional `render-evidence.mjs` accepts installed @napi-rs/canvas module path and regenerates image/benchmark.
+[Render evidence](render-evidence.jpg) uses the actual shared Canvas paint implementation via native Canvas 2D, with an upstream Colour Tides frame, technical reference and illustrative curtain. It is not a browser screenshot. This is historical Canvas evidence, not the current optical model. Interactive browser/Fullscreen/mobile behavior remains to be verified. Optional `render-evidence.mjs` accepts installed @napi-rs/canvas module path and regenerates image/benchmark.
 
-Local 100-paint warm benchmark at 1000×650, 250 points, native Canvas 2D, one renderer; p50/p95 technical 1.46/3.13 ms, perceptual 6.46/8.42 ms. Not browser FPS/GPU performance; timings environment-dependent. Node test suite: 7 tests passed (geometry, layout validation, strict pixel contract, native RGB adapter, aspect ratios, real capture/loop, simulated multi-instance lifecycle/DPR). No hardware or private runtime infrastructure required.
+Historical Canvas renderer 100-paint warm benchmark at 1000×650, 250 points, native Canvas 2D, one renderer; p50/p95 technical 1.46/3.13 ms, perceptual 6.46/8.42 ms. Not browser FPS/GPU performance; timings environment-dependent. Node test suite: 7 tests passed (geometry, layout validation, strict pixel contract, native RGB adapter, aspect ratios, real capture/loop, simulated multi-instance lifecycle/DPR). No hardware or private runtime infrastructure required.
