@@ -5,8 +5,8 @@ import {defineLayout,performancePoints} from '../src/outputs/virtual-lighting/la
 import {createMusicAdapter, DiagnosticTarget, LightworksRuntime} from '../dist/index.js';
 import {createRepertoire,PERFORMANCE_REVISIONS} from '../dist/repertoire/index.js';
 
-export const MUSIC_PIN='62f6ca15be0de6d9fad8727a10b80b29b70ab973';
-export const PERFORMANCE_PIN=PERFORMANCE_REVISIONS.enhanced;
+export const MUSIC_PIN='bd381e785d1e3420a0ef809f843bcc0748c9ffa1';
+export const PERFORMANCE_PIN=PERFORMANCE_REVISIONS.authoritative;
 export async function loadEngines(env=process.env) {
   const file=resolve(env.LIGHTWORKS_CONFIG??'lightworks.local.json');
   let local={};
@@ -29,7 +29,7 @@ export async function loadEngines(env=process.env) {
   const describe=source=>repertoire.list(source).filter(e=>e.available).map(e=>({...e,palettes:repertoire.lockedPalettesFor(source,e.id)}));
   return {music,performance,repertoire,musicProvenance,performanceProvenance,catalogue:catalogue.map(e=>({...e,palettes:e.palettes.map(p=>p.id)})),
     capabilities:{music:catalogue,ambient:describe('ambient'),gallery:repertoire.galleryEffects(),defaults:{music:repertoire.defaultSelection('music'),ambient:repertoire.defaultSelection('ambient')},
-      intelligence:performanceProvenance===PERFORMANCE_PIN?['classic','enhanced']:['classic']}};
+      intelligence:performanceProvenance!==PERFORMANCE_REVISIONS.ambientRefinement?['classic','enhanced']:['classic']}};
 }
 export function createEngineHarness(engines, config) {
   const {repertoire}=engines;
@@ -37,9 +37,9 @@ export function createEngineHarness(engines, config) {
   let now=0;
   let cpuAt=performance.now(),cpu=process.cpuUsage();
   const resources=()=>{const at=performance.now(),delta=process.cpuUsage(cpu),elapsed=at-cpuAt;cpuAt=at;cpu=process.cpuUsage();return {rssBytes:process.memoryUsage.rss(),cpuPercent:elapsed>0?(delta.user+delta.system)/10/elapsed:null};};
-  const music=createMusicAdapter(engines.music,{clock:config.clock??(()=>now),bytes:bytes=>Buffer.from(bytes),strategy:config.strategy,
+  const music=createMusicAdapter(engines.music,{clock:config.clock??(()=>now),bytes:bytes=>Buffer.from(bytes),strategy:config.strategy,lowEnd:config.lowEnd!==false,
     enhanced:config.enhancedMusic===true,authorisedPcm:config.authorisedPcm===true,provenance:engines.musicProvenance});
-  const runtime=new LightworksRuntime(music,{delayMs:config.delayMs??60});
+  const runtime=new LightworksRuntime(music,{delayMs:config.delayMs??0});
   const sessions=new Map();
   const points=Array.from({length:32},(_,i)=>({x:(i%8)/7,y:Math.floor(i/8)/3}));
   function prepare(spec){

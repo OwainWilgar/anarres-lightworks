@@ -3,6 +3,7 @@
 import type {Frame, PaintContext, PerformanceAdapter, Pixel, Point, PresentedEvidence} from '../contracts/index.js';
 
 export const PERFORMANCE_REVISIONS = {
+  authoritative: 'd7ef80e7c70e655d7a89dc68284e318429697112',
   enhanced: '1ee5309705b711c59cf27888cff22c4d9832543e',
   ambientRefinement: 'a401ab9fbfa866befbbcb07b57d5d783fd6d1e2d'
 } as const;
@@ -40,9 +41,11 @@ interface Composition {id:string;name:string;category:string;status:string;sourc
 interface Effect {id:string;name:string;rendererId:string;kind:string;maturity:string;sources:readonly Source[];signals:readonly string[];parameters:readonly Parameter[];colour:ColourContract}
 interface Catalogue {compositions:readonly Composition[];effects:readonly Effect[];palettes:readonly Palette[]}
 interface Section {at:number;kind:'new'|'return'|'phrase';confidence:number}
-interface Observation {at:number;music?:unknown;attentionSnapshot?:unknown;section?:Section;ambient?:{energy:number;motion:number;generator:'static'|'drift'|'circadian'}}
+interface Observation {at:number;presentedAt?:number;attentionAudioAt?:number;attentionInput?:unknown;music?:unknown;attentionSnapshot?:unknown;section?:Section;ambient?:{energy:number;motion:number;generator:'static'|'drift'|'circadian'}}
 interface Plan {paletteId:string}
 interface Renderer {reset():void;observeMusic(features:unknown,context?:{attentionSnapshot?:unknown}):Section|null;prepareObservation(obs:Observation):unknown;render(request:Record<string,unknown>,liveAmbient?:boolean):readonly Pixel[];readonly expressiveControl:unknown;readonly colourTreatmentTrace?:unknown;readonly gestureDirection?:unknown}
+interface BridgeResult {compositionId:string;paletteId:string;cause:string;evidence:readonly string[];colours:string[];pixels:readonly Pixel[];treatment?:unknown}
+interface StudioBridge {reset():void;readonly expressiveControl:unknown;render(performance:unknown,frame:Observation,points:readonly Point[],preview:boolean,presentation:{at:number;preceding:readonly Observation[];fastAttacks:readonly unknown[]},liveIntelligence:Intelligence):BridgeResult}
 interface Resolver {reset():void;resolve(performance:unknown,composition:Composition,catalogue:Catalogue,at:number,observation:Observation):Plan}
 /** Structural ABI; source-specific validation remains upstream's responsibility. */
 export interface EngineModule {
@@ -53,7 +56,9 @@ export interface EngineModule {
   validateColourTreatment(t:unknown):void;
   validateRenderedFrame(pixels:readonly Pixel[],pointCount:number):void;
   CreativeCompositionRenderer:new(mode?:Intelligence)=>Renderer;
-  SemanticColourResolver:new()=>Resolver;
+  SemanticColourResolver:new(preferences?:Record<string,string[]>)=>Resolver;
+  StudioCreativeV2?:new(mode?:Intelligence)=>StudioBridge;
+  createCompositionDirector?:(config:unknown)=>{select(performance:unknown,catalogue:Catalogue,observation:Observation):unknown;reset():void};
   MUSICAL_REVERSIBLE_PALETTE_IDS:readonly string[];
   interpretAttention?:unknown;
   LEGACY_ID_MAP?:readonly {compositionId?:string;rendererId:string;description:string}[];
@@ -104,6 +109,15 @@ export interface Entry {
   defaultRecipeId?:string;recipes:readonly Recipe[];
 }
 const copy=<T>(value:T):T=>structuredClone(value);
+// Core PerformanceRuntime's final output guard is host-coupled, not exported:
+// cap each RGBW pixel proportionally, without changing hue/white ratios.
+export function limitOutputBrightness(pixels:readonly Pixel[],maxBrightness:number):readonly Pixel[]{
+  const ceiling=Math.round(maxBrightness*255/100);
+  return pixels.every(p=>p.every(v=>v<=ceiling))?pixels:pixels.map(p=>{
+    const peak=Math.max(...p),scale=peak>ceiling?ceiling/peak:1;
+    return p.map(v=>Math.round(v*scale)) as unknown as Pixel;
+  });
+}
 const check=(ok:unknown,message:string)=>{if(!ok)throw Error(message)};
 const number=(value:number,min:number,max:number,label:string)=>check(typeof value==='number'&&Number.isFinite(value)&&value>=min&&value<=max,'Invalid '+label);
 const control=(id:string,name:string,min:number,max:number,def:number,unit='scalar'):Parameter=>({id,name,min,max,default:def,unit});
@@ -126,14 +140,16 @@ export function createRepertoire(raw:unknown,revision:string){
   check(raw&&typeof raw==='object','Missing Performance module');
   const module=raw as {default?:EngineModule}&EngineModule;
   const engine=module.default?.CREATIVE_CATALOGUE?module.default:module;
-  check(revision===PERFORMANCE_REVISIONS.enhanced||revision===PERFORMANCE_REVISIONS.ambientRefinement,'Unreviewed Performance revision');
+  const authoritative=revision===PERFORMANCE_REVISIONS.authoritative;
+  check(authoritative||revision===PERFORMANCE_REVISIONS.enhanced||revision===PERFORMANCE_REVISIONS.ambientRefinement,'Unreviewed Performance revision');
   for(const key of ['eligiblePalettes','hasCompositionRenderer','hasEffectRenderer','validatePerformance','validateColourTreatment','validateRenderedFrame','CreativeCompositionRenderer','SemanticColourResolver'] as const)
     check(typeof engine[key]==='function','Incompatible Performance export: '+key);
   for(const cat of [engine.CREATIVE_CATALOGUE,engine.MUSICAL_CREATIVE_CATALOGUE])
     check(cat&&Array.isArray(cat.compositions)&&Array.isArray(cat.effects)&&Array.isArray(cat.palettes),'Missing source catalogues');
   check(Array.isArray(engine.MUSICAL_REVERSIBLE_PALETTE_IDS),'Missing reversible palette inventory');
   check(Array.isArray(engine.PERFORMANCE_TREATMENTS),'Missing spatial-voices recipe inventory');
-  const enhanced=revision===PERFORMANCE_REVISIONS.enhanced;
+  const enhanced=authoritative||revision===PERFORMANCE_REVISIONS.enhanced;
+  if(authoritative)check(typeof engine.StudioCreativeV2==='function'&&typeof engine.createCompositionDirector==='function','Missing authoritative Studio bridge/director');
   check(enhanced=== (typeof engine.interpretAttention==='function'),'Engine exports do not match selected revision profile');
   const catalogue=(source:Source)=>{
     check(source==='music'||source==='ambient','Unknown source');
@@ -160,7 +176,7 @@ export function createRepertoire(raw:unknown,revision:string){
         fastAttacks:source==='music'&&c.engine.kind==='native',treatments,
         brightnessCapMin:c.engine.kind==='native'?5:0,responsiveness:ids.includes('sensitivity'),variation:ids.includes('speed'),
         recipes,...(defaultRecipeId?{defaultRecipeId}:{}),
-        energy:ids.includes('brightness')||ids.includes('intensity'),movement:ids.includes('speed')});
+        energy:ids.includes('brightness')||ids.includes('intensity'),movement:ids.includes('speed')||authoritative&&c.parameters.sceneMotion!==undefined});
   }
   function list(source:Source):Entry[]{
     const cat=catalogue(source);
@@ -245,6 +261,7 @@ export function createRepertoire(raw:unknown,revision:string){
     // No post-paint gain or recolouring.
     for(const id of ['brightness','intensity'])if(params[id]!==undefined)params[id]*=1+energy*.38;
     if(params.speed!==undefined)params.speed*=(1+movement*.65)*(.5+variation);
+    if(authoritative&&params.sceneMotion!==undefined)params.sceneMotion*=1+movement*.65;
     if(params.sensitivity!==undefined)params.sensitivity*=.3+responsiveness;
     // The nested native MusicDirector rejects brightness <5 and sensitivity
     // <.3 (even though the outer v2 composition validator allows zero).
@@ -277,19 +294,72 @@ export function createRepertoire(raw:unknown,revision:string){
   function prepare(input:Selection,points:readonly Point[]){
     const {selection,cat,c,composition,performance,intelligence,recipe}=resolveSelection(input);
     const renderer=enhanced?new engine.CreativeCompositionRenderer(intelligence):new engine.CreativeCompositionRenderer();
-    const resolver=new engine.SemanticColourResolver();
+    // The current upstream bridge is the authority for authored palette preferences
+    // and held Composition decisions. Explicit parameter overrides use the same
+    // underlying renderer/resolver (the bridge has no parameter override port).
+    const resolver=new engine.SemanticColourResolver(authoritative?{
+      'expressive-ensemble':['voices-red-blue','voices-cobalt','voices-ember'],
+      'expressive-evolved':['voices-red-blue','voices-cobalt','voices-ember'],
+      'expressive-gesture-paint':['voices-red-blue','voices-cobalt','voices-ember'],
+      'classic-ensemble':['voices-red-blue','voices-cyan-ember'],
+      bassline:['voices-red-blue','voices-ember'],counterpoint:['voices-red-blue','voices-cobalt'],
+      overture:['voices-red-blue','voices-cyan-ember']
+    }:undefined);
+    const director=authoritative?engine.createCompositionDirector!(performance.director):undefined;
     check(typeof renderer.observeMusic==='function'&&typeof renderer.prepareObservation==='function','Incompatible observation API');
     const mapping=geometry(points);
     function paint(observation:Observation,presentationAt:number,preceding:readonly unknown[]=[],fastAttacks:readonly unknown[]=[]):Frame{
       const colours=resolver.resolve(performance,composition,cat,observation.at,observation);
-      const pixels=renderer.render({composition,performance,observation,colours,points:mapping,decision:{at:observation.at,compositionId:c.id,cause:'initial',evidence:[],transition},presentationAt,preceding,fastAttacks},selection.source==='ambient');
+      const pixels=renderer.render({composition,performance,observation,colours,points:mapping,decision:director?.select(performance,cat,observation)??{at:observation.at,compositionId:c.id,cause:'initial',evidence:[],transition},presentationAt,preceding,fastAttacks},selection.source==='ambient');
       engine.validateRenderedFrame(pixels,mapping.length);
-      return {pixels,score:renderer.expressiveControl,metadata:{compositionId:c.id,...(recipe?{recipeId:recipe.id}:{}),paletteId:colours.paletteId,colourPlan:colours,resolvedPalette:copy(cat.palettes.find(p=>p.id===colours.paletteId)),intelligence:selection.source==='music'?intelligence:null,provenance:provenance(selection.source),treatment:renderer.colourTreatmentTrace,gestureDirection:renderer.gestureDirection}};
+      return {pixels:authoritative?limitOutputBrightness(pixels,performance.constraints.maxBrightness):pixels,score:renderer.expressiveControl,metadata:{compositionId:c.id,...(recipe?{recipeId:recipe.id}:{}),paletteId:colours.paletteId,colourPlan:colours,resolvedPalette:copy(cat.palettes.find(p=>p.id===colours.paletteId)),intelligence:selection.source==='music'?intelligence:null,provenance:provenance(selection.source),treatment:renderer.colourTreatmentTrace,gestureDirection:renderer.gestureDirection}};
     }
-    return {selection,renderer,resolver,paint,intelligence};
+    return {selection,renderer,resolver,paint,intelligence,director};
   }
   function createMusicSession(selection:Selection,points:readonly Point[]):PerformanceAdapter{
     check(selection.source==='music','Use createAmbientSession for ambient');
+    const resolved=resolveSelection(selection);
+    // Native authored compositions (including neutral UI parameter values)
+    // execute through the exact upstream Studio bridge. It owns observation,
+    // conductor, palette lifecycle and RGBW production.
+    const useBridge=authoritative&&resolved.c.engine.kind==='native'&&
+      Object.entries(selection.parameters??{}).every(([id,value])=>resolved.c.parameters[id]===value);
+    if(useBridge){
+      const bridge=new engine.StudioCreativeV2!(resolved.intelligence);
+      const config=resolved.performance;
+      const draft={id:config.id,name:config.name,input:{kind:'music'},
+        creative:{director:config.director,repertoire:config.repertoire,colour:config.colour,
+          treatment:config.treatment,intelligence:resolved.intelligence,
+          responsiveness:config.steering.responsiveness,variation:config.steering.variation},
+        steering:{energy:config.steering.energy,motion:config.steering.movement},
+        transition:config.transition,constraints:config.constraints,canvasGroupId:config.canvasGroupId};
+      const mapping=geometry(points);
+      let latest:PresentedEvidence|null=null;
+      let pending:PresentedEvidence[]=[];
+      const observation=(e:PresentedEvidence,now:number):Observation=>{
+        const v=e.intelligence as {audioAt?:number;presentedAt?:number;epoch?:number;sequence?:number;attention?:unknown;attentionInput?:unknown;tonalExpiresAtMs?:number|null}|undefined;
+        const qualified=resolved.intelligence==='enhanced'&&v&&v.audioAt===e.packet.projected.at&&v.epoch===e.packet.epoch&&v.sequence===e.packet.sequence&&typeof v.presentedAt==='number'&&v.presentedAt<=e.presentedAt&&v.presentedAt<=now&&now-v.audioAt<=250&&(v.tonalExpiresAtMs==null||v.tonalExpiresAtMs>=now)&&v.attention;
+        return {at:e.packet.projected.at,music:e.packet.projected,
+          ...(qualified?{attentionSnapshot:v!.attention,attentionInput:v!.attentionInput,attentionAudioAt:v!.audioAt,presentedAt:v!.presentedAt}:{})};
+      };
+      return {identity:{name:'Annares Performance',kind:'real',execution:'local',provenance:revision},
+        observe(e){latest=e;pending.push(e);check(pending.length<=64,'Performance observation backlog exceeded');},
+        paint(ctx){
+          if(!latest||latest.packet.epoch!==ctx.evidence.packet.epoch||latest.packet.sequence!==ctx.evidence.packet.sequence)throw Error('Performance observation mismatch');
+          const current=observation(latest,ctx.now);
+          const result=bridge.render(draft,current,mapping,false,{at:ctx.presentationAt,
+            preceding:pending.filter(o=>o.packet.projected.at<current.at).map(o=>observation(o,ctx.now)),
+            fastAttacks:selection.fastAttacks===false?[]:ctx.attacks.map(a=>({at:a.estimatedAt,strength:a.strength}))},resolved.intelligence);
+          pending=[];
+          engine.validateRenderedFrame(result.pixels,mapping.length);
+          return {pixels:limitOutputBrightness(result.pixels,config.constraints.maxBrightness),score:bridge.expressiveControl,metadata:{compositionId:result.compositionId,
+            paletteId:result.paletteId,resolvedPalette:copy(resolved.cat.palettes.find(p=>p.id===result.paletteId)),
+            resolvedColours:result.colours,decision:{cause:result.cause,evidence:result.evidence},
+            treatment:result.treatment,intelligence:resolved.intelligence,provenance:provenance('music'),execution:'studio-bridge'}};
+        },
+        reset(){latest=null;pending=[];bridge.reset();}
+      };
+    }
     const s=prepare(selection,points);
     let latest:Observation|null=null;
     let latestKey:{epoch:number;sequence:number}|null=null;
@@ -312,7 +382,7 @@ export function createRepertoire(raw:unknown,revision:string){
         const frame=s.paint(latest,ctx.presentationAt,pending.slice(0,-1),s.selection.fastAttacks===false?[]:ctx.attacks.map(a=>({at:a.estimatedAt,strength:a.strength})));
         pending=[];return frame;
       },
-      reset(){latest=null;latestKey=null;pending=[];s.renderer.reset();s.resolver.reset();}
+      reset(){latest=null;latestKey=null;pending=[];s.renderer.reset();s.resolver.reset();s.director?.reset();}
     };
   }
   function createAmbientSession(selection:Selection,points:readonly Point[]){
@@ -323,7 +393,7 @@ export function createRepertoire(raw:unknown,revision:string){
       number(at,0,Number.MAX_SAFE_INTEGER,'ambient time');number(energy,-1,1,'ambient energy');number(motion,-1,1,'ambient motion');
       check(at>=last,'Ambient clock regressed; reset first');last=at;
       return s.paint({at,ambient:{energy,motion,generator:s.selection.generator??'drift'}},at);
-    },reset(){last=-1;s.renderer.reset();s.resolver.reset();}};
+    },reset(){last=-1;s.renderer.reset();s.resolver.reset();s.director?.reset();}};
   }
   function effects(source:Source){
     const cat=catalogue(source);
@@ -333,9 +403,9 @@ export function createRepertoire(raw:unknown,revision:string){
   }
   function defaultSelection(source:Source):Selection{
     const available=list(source).filter(e=>e.available);
-    const chosen=available.find(e=>e.id===(source==='music'?'classic-ensemble':'northern-current'))??available[0];
+    const chosen=available.find(e=>e.id===(source==='music'?(authoritative?'expressive-ensemble':'classic-ensemble'):'northern-current'))??available[0];
     if(!chosen)throw Error('No live composition for '+source);
-    return {source,compositionId:chosen.id,colour:{kind:'composition'},brightness:55,...(source==='music'?{intelligence:'classic' as const}:{generator:'drift' as const})};
+    return {source,compositionId:chosen.id,colour:{kind:'composition'},brightness:authoritative&&source==='music'?100:55,...(source==='music'?{intelligence:'classic' as const}:{generator:'drift' as const})};
   }
   function galleryEffects(){
     // The upstream reaction-diffusion kernel has a module-global evolving cache.

@@ -4,7 +4,7 @@ import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve,relative} from 'node:path';
 const root=resolve(import.meta.dirname,'..'),dir=resolve(root,process.env.LIGHTWORKS_ENGINE_DIR??'upstream');
 const configFile=resolve(root,'lightworks.local.json');
-const revisions={music:'62f6ca15be0de6d9fad8727a10b80b29b70ab973',performance:process.env.LIGHTWORKS_PERFORMANCE_PROFILE==='ambient-refinement'?'a401ab9fbfa866befbbcb07b57d5d783fd6d1e2d':'1ee5309705b711c59cf27888cff22c4d9832543e'};
+const revisions={music:'bd381e785d1e3420a0ef809f843bcc0748c9ffa1',performance:process.env.LIGHTWORKS_PERFORMANCE_PROFILE==='ambient-refinement'?'a401ab9fbfa866befbbcb07b57d5d783fd6d1e2d':'d7ef80e7c70e655d7a89dc68284e318429697112'};
 function run(cmd,args,cwd,capture=false){const r=spawnSync(cmd,args,{cwd,encoding:'utf8',stdio:capture?['ignore','pipe','inherit']:'inherit',shell:process.platform==='win32'&&cmd==='npm'});if(r.status!==0)throw Error(cmd+' failed; check the preceding output and authorised access.');return r.stdout?.trim();}
 try{
   if(Number(process.versions.node.split('.')[0])<22)throw Error('Node 22 or newer is required.');

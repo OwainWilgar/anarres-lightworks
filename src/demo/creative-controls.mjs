@@ -1,3 +1,4 @@
+import {primaryMusicChoices} from './music-selector.mjs';
 /** Catalogue-driven editor. The host owns eligibility and validation; no creative
  * definitions, palette RGB values or rendering algorithms are duplicated here. */
 export function createCreativeEditor(container,backend,{index=0,onChange,onError}){
@@ -10,8 +11,6 @@ export function createCreativeEditor(container,backend,{index=0,onChange,onError
   container.innerHTML='<label>Repertoire<select class="source-kind"><option value="music">Music</option><option value="ambient">Ambient</option><option value="gallery">Raw effects</option></select></label><label class="composition-label">Composition<select class="composition"></select></label><label class="palette-label">Palette<select class="palette"></select></label><label class="mode-label">Performance intelligence<select class="intelligence"></select></label><details class="creative-details"><summary>Creative controls</summary><div class="creative-fields"></div></details><p class="composition-description"></p><div class="swatches" aria-label="Palette preview"></div>';
   const source=$('.source-kind'),composition=$('.composition'),palette=$('.palette'),mode=$('.intelligence'),fields=$('.creative-fields');
   let selection,entry,byId=[],treatment=()=>({kind:'interwoven'}),colour=()=>({kind:'composition'}),getAdvanced=()=>({}),ticket=0,paletteRequest=0,dead=false;
-  const priority=['Classic Ensemble','Classic Expressive','Expressive','Expressive Flow','Expressive Director','Atmospheric Director','Structural Director','Lyrical','Filigree'];
-  const musicOrder=(a,b)=>{const rank=x=>{const i=priority.indexOf(x.name);return i<0?priority.length:i;};return rank(a)-rank(b);};
   function swatches(){
     const p=byId.find(x=>x.id===palette.value);
     const el=$('.swatches');el.replaceChildren();
@@ -34,11 +33,11 @@ export function createCreativeEditor(container,backend,{index=0,onChange,onError
     ++ticket;++paletteRequest;
     fields.replaceChildren();byId=[];swatches();
     const raw=source.value==='gallery';
-    const list=raw?caps.gallery.filter(e=>e.standalone):caps[source.value];
+    const list=raw?caps.gallery.filter(e=>e.standalone):source.value==='music'?primaryMusicChoices(caps.music):caps[source.value];
     if(!list?.length)throw Error('No available repertoire for this source');
-    const defaultId=initial&&index?list.find(e=>e.name==='Expressive')?.id:caps.defaults[source.value]?.compositionId;
-    options(composition,[...list].sort(source.value==='music'?musicOrder:()=>0),composition.value||defaultId);
-    if(initial&&defaultId)composition.value=defaultId;
+    const defaultId=source.value==='music'?list[index%list.length].id:caps.defaults[source.value]?.compositionId;
+    options(composition,list,composition.value||defaultId);
+    if(initial&&list.some(e=>e.id===defaultId))composition.value=defaultId;
     entry=list.find(e=>e.id===composition.value);
     $('.composition-label').firstChild.textContent=raw?'Effect':'Composition';
     $('.composition-description').textContent=entry.description??'';
@@ -50,8 +49,8 @@ export function createCreativeEditor(container,backend,{index=0,onChange,onError
       getAdvanced=()=>({brightness:+brightness.value,speed:+speed.value,density:+density.value,color:color.value,secondary:secondary.value,white:+white.value});
       treatment=()=>({kind:'interwoven'});colour=()=>({kind:'composition'});
     }else{
-      options(mode,entry.intelligence.map(id=>({id,name:id==='enhanced'?'Enhanced':'Classic'})),index?'enhanced':'classic');
-      const brightness=range('Output brightness cap',entry.brightnessCapMin,100,55,1,fields);
+      options(mode,entry.intelligence.map(id=>({id,name:id==='enhanced'?'Enhanced':'Classic'})),'classic');
+      const brightness=range('Output brightness cap',entry.brightnessCapMin,100,source.value==='music'?100:55,1,fields);
       const kind=choice('Palette policy',[{id:'composition',name:'Authored'},{id:'locked',name:'Locked palette'},{id:'rotate',name:'Rotate palettes'},...(source.value==='music'?[{id:'directed',name:'Musical palette evolution'}]:[])],'composition',fields);
       const orientation=checkbox('Reverse lead / response',false,fields);
       const rotateGroup=document.createElement('div');rotateGroup.className='control-group';fields.append(rotateGroup);

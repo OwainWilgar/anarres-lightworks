@@ -22,8 +22,8 @@ Use separate checkouts, not an active creative-development worktree. The reviewe
 
 | Engine | Revision | Build entrypoint |
 |---|---|---|
-| Music, `OwainWilgar/annares-music` | `62f6ca15be0de6d9fad8727a10b80b29b70ab973` | `dist/src/index.js` |
-| Performance, `OwainWilgar/annares-performance` | `1ee5309705b711c59cf27888cff22c4d9832543e` | `dist/index.js` |
+| Music, `OwainWilgar/annares-music` | `bd381e785d1e3420a0ef809f843bcc0748c9ffa1` | `dist/src/index.js` |
+| Performance, `OwainWilgar/annares-performance` | `d7ef80e7c70e655d7a89dc68284e318429697112` | `dist/index.js` |
 | Optional alternate Performance, ambient refinement | `a401ab9fbfa866befbbcb07b57d5d783fd6d1e2d` | `dist/index.js` |
 
 In each private checkout use its normal install/build commands (`npm ci` if a lockfile exists, otherwise `npm install --no-package-lock`; then `npm run build`). In Lightworks:
@@ -41,7 +41,7 @@ Paths are relative to Lightworks or absolute. Revision labels are operator decla
 ## Experience
 
 1. Choose audio: **Local audio file** is the most reliable; generated demo is a diagnostic signal rather than a song.
-2. Start with Classic Ensemble and authored colour; choose a composition and an eligible locked palette if desired.
+2. Start with Classic Expressive and authored colour; choose a composition and an eligible locked palette if desired.
 3. Open **Creative controls** for supported brightness, steering, palette evolution/treatment, recipe and attack controls. Performance intelligence is separate from composition. The music producer uses Classic Music analysis; Enhanced Performance is a separate supported interpretation option, not a switch to Enhanced Music capture.
 4. **Experiment** adds independent interpretation B. Each musical panel shares the same Music evidence, but owns its renderer, colour resolver, composition and geometry. Ambient and raw effects are independent of music. Choose a layout for each panel or set a common layout from the dock. Import a v1 ordered layout JSON (see `src/demo/example-layout.json`).
 5. **Fullscreen** presents only the virtual wall(s). Adjust screen exposure independently of engine brightness; technical RGBW view bypasses perceptual exposure. Reduced-motion preferences start with the live display frozen until explicitly resumed.
@@ -71,3 +71,5 @@ Optional existing labs: [live integration lab](http://127.0.0.1:4173/examples/li
 The service listens on **127.0.0.1 only**, protects session POSTs with exact Host and Origin checks, reaps idle sessions, and serves only explicit public directories. No PCM storage/upload, external service, private engine binaries or private source is bundled. Do not expose the service on a network.
 
 Read [Stage 3 verification and laptop acceptance](docs/STAGE3.md), [repertoire interface](docs/repertoire/README.md), [Stage 2E integration](docs/STAGE2E.md) and [reusable virtual lighting](docs/virtual-lighting/README.md).
+
+See [authoritative parity](docs/AUTHORITATIVE_PARITY.md) for the integrated source pins, exact wall geometry, replay evidence and remaining deployment checks.

@@ -13,6 +13,7 @@ export interface MusicModule {
 }
 export interface MusicOptions {
   strategy?: 'fusion';
+  lowEnd?: boolean;
   enhanced?: boolean;
   authorisedPcm?: boolean;
   clock: () => number;
@@ -22,6 +23,7 @@ export interface MusicOptions {
 }
 export function createMusicAdapter(module: MusicModule, opts: MusicOptions): MusicAdapter {
   const producer = new module.PcmFeatureProducer({
+    lowEnd:opts.lowEnd??true,
     ...(opts.strategy ? {analysis:{strategy:opts.strategy}} : {}),
     ...(opts.enhanced ? {intelligenceClock:opts.clock} : {})
   });

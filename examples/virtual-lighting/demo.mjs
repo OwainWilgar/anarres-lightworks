@@ -1,7 +1,7 @@
-import {VirtualLightingRenderer,layouts,parseLayout,inspectFrame} from '../../src/outputs/virtual-lighting/index.mjs';
+import {VirtualLightingRenderer,layouts,wall as rehearsalWall,parseLayout,inspectFrame} from '../../src/outputs/virtual-lighting/index.mjs';
 import {diagnosticFrame,decodeCapture} from './fixtures.mjs';
 const $=id=>document.getElementById(id);
-let layout=layouts[0],playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,last=performance.now(),lastFrame=-1,selected=null,source='aurora';
+let layout=rehearsalWall,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,last=performance.now(),lastFrame=-1,selected=null,source='aurora';
 const captures=new Map(),available=[...layouts],error=e=>{$('error').textContent=e?.message??String(e);};
 const renderers=[new VirtualLightingRenderer($('perceptual'),layout,{onSelect:select}),new VirtualLightingRenderer($('technical'),layout,{mode:'technical',onSelect:select})];
 function select(p){selected=p?.index??null;for(const r of renderers){r.selected=selected??-1;r.schedule();}inspect();}
@@ -12,7 +12,7 @@ function inspect(){const f=renderers[0].frame;if(!f)return;const m=inspectFrame(
   else $('point').textContent='Select an emitter to inspect its index, position and original RGBW values.';
 }
 function label(){ $('layout-name').textContent=layout.name;$('provenance').textContent=layout.provenance;$('count').textContent=layout.points.length+' points';
-  const wall=layout.id==='wall'&&layout.revision==='v1'&&JSON.stringify(layout.points)===JSON.stringify(layouts[0].points);
+  const wall=layout.id==='wall'&&layout.revision==='v1'&&JSON.stringify(layout.points)===JSON.stringify(rehearsalWall.points);
   for(const op of $('source').options)if(['aurora','colour-tides'].includes(op.value))op.disabled=!wall;
   if(!wall&&['aurora','colour-tides'].includes(source))source='wave';
   $('source').value=source;

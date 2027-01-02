@@ -5,7 +5,7 @@ import {defineLayout} from '../outputs/virtual-lighting/layout.mjs';
 /** Stage 2G port: its UI owns BrowserAudio, this host owns the bounded service
  * transport. Configuration is latest-wins; changed render sessions are replaced while
  * Music and unchanged sessions remain running. Older hosts may restart. */
-export async function createServiceRuntimeBackend({client=new ServiceRuntimeClient(),delayMs=60}={}){
+export async function createServiceRuntimeBackend({client=new ServiceRuntimeClient(),delayMs=0}={}){
   const status=await client.status();
   if(!status.available||!status.catalogue.length)throw Error('Real engines unavailable; configure and launch the local service');
   let activeHandle=false;

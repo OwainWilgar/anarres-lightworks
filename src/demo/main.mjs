@@ -1,11 +1,12 @@
 import {BrowserAudio,capabilities} from '../audio/index.mjs';
-import {VirtualLightingRenderer,layouts,parseLayout,performancePoints,defineLayout,stripPoints} from '../outputs/virtual-lighting/index.mjs';
+import {VirtualLightingRenderer,layouts,wall,parseLayout,performancePoints,defineLayout,stripPoints} from '../outputs/virtual-lighting/index.mjs';
 import {decodeCapture,diagnosticFrame} from '../../examples/virtual-lighting/fixtures.mjs';
+import {primaryMusicChoices} from './music-selector.mjs';
 import {createCreativeEditor} from './creative-controls.mjs';
 import {frameForLayout,normalizeCatalogue} from './runtime-port.mjs';
 
 const markup=`<main class="shell"><header class="mast"><div class="brand"><span class="mark" aria-hidden="true">${'<i></i>'.repeat(9)}</span><div><h1>Anarres Lightworks</h1><small>Virtual lighting</small></div></div><div class="actions"><button id="experiment" aria-pressed="false">Experiment</button><button id="fullscreen">Fullscreen</button></div></header>
-<section class="stage" id="stage" aria-label="Virtual lighting installation"><div class="stage-top"><div><h2 id="layout-name">Rehearsal wall</h2><small id="layout-count"></small></div><span class="tag" id="provenance"></span></div>
+<section class="stage" id="stage" aria-label="Virtual lighting installation"><div class="stage-top"><div><h2 id="layout-name">Twinkly physical wall</h2><small id="layout-count"></small></div><span class="tag" id="provenance"></span></div>
 <div class="panels" id="panels"></div><button class="fullscreen-exit" id="exit-fullscreen">Exit fullscreen · Esc</button><span class="fullscreen-label" id="fullscreen-label"></span></section>
 <section class="dock" aria-label="Audio and presentation"><div class="audio-block"><button class="primary" id="audio-source">Choose audio</button><button id="play" hidden>Play</button><button id="stop" hidden>Stop</button><div class="audio-text"><strong id="audio-title">No audio connected</strong><span id="audio-status" role="status">Choose a source to listen or capture.</span><label id="seek-label" hidden>Playback position <output id="position"></output><input id="seek" type="range" min="0" step=".1" value="0"></label><div class="signal" aria-hidden="true"><i id="signal"></i></div></div></div><div class="controls"><button id="preview-toggle" aria-pressed="true">Pause preview</button><label>Layout<select id="layout"></select></label><button id="import">Import JSON</button><input hidden type="file" accept=".json,application/json" id="layout-file"></div></section>
 <p class="error" role="alert" id="error" hidden></p><section class="experiment" id="experiment-tools" hidden><p>Compare views side by side. Presentation mode changes only the display.</p><details><summary>Runtime diagnostics</summary><pre id="diagnostics"></pre></details></section>
@@ -18,7 +19,7 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
   const $=id=>root.querySelector('#'+id);
   const error=e=>{ if(!root.contains($('error')))return; $('error').hidden=!e;$('error').textContent=e?.message??String(e??''); };
   const isReal=backend?.kind==='real',rich=!!backend?.capabilities;
-  const catalogue=normalizeCatalogue(isReal?backend.catalogue??[]:[]);
+  const catalogue=primaryMusicChoices(normalizeCatalogue(isReal?backend.catalogue??[]:[]));
   if(isReal&&!catalogue.length)throw Error('Runtime supplied no musical repertoire');
   const strip=defineLayout({version:1,id:'demo-strip',revision:'v1',name:'Linear strip',width:3,height:.3,points:stripPoints(100,{x:0,y:.5},{x:1,y:.5}),provenance:'Illustrative linear strip, not measured geometry'});
   let available=[...layouts,strip],layout=available[0],compare=false,disposed=false,revision=0,raf=0,frameAt=-Infinity,previewTime=0;
@@ -52,7 +53,7 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
     }catch(e){error(e);}
   }
   function updateLayoutOptions(){fill($('layout'),available,layout.id);}
-  function wallSelected(){return layout===layouts[0];}
+  function wallSelected(){return layout===wall;}
   const previewOptions=()=>[...(wallSelected()?['colour-tides','aurora'].filter(id=>captures.has(id)).map(id=>({id,name:id==='aurora'?'Aurora · capture':'Colour tides · capture'})):[]),{id:'wave',name:'Diagnostic wave'},{id:'channels',name:'RGBW channel check'},{id:'index',name:'Emitter index check'}];
   function updatePalette(p,preferred) {
     const entry=catalogue.find(c=>c.id===p.composition.value);
@@ -86,7 +87,7 @@ export async function mountDemo(root,{backend=null, captureBase=new URL('../../e
       fill(layoutSelect,available,layout.id);layoutSelect.onchange=()=>{p.layout=available.find(l=>l.id===layoutSelect.value);p.renderer.setLayout(p.layout);changed(p);};
     }else if(isReal){
       fill(p.composition,catalogue,catalogue[i%catalogue.length].id);updatePalette(p);updateFeatures(p);
-      fill(p.mode,(backend.intelligence??['classic']).map(id=>({id,name:id==='enhanced'?'Enhanced':'Classic'})),i?'enhanced':'classic');
+      fill(p.mode,(backend.intelligence??['classic']).map(id=>({id,name:id==='enhanced'?'Enhanced':'Classic'})),'classic');
     }else{
       fill(p.composition,previewOptions(),i?'aurora':'colour-tides');
       q('.palette-label').hidden=true;q('.mode-label').hidden=true;

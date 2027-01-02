@@ -1,3 +1,4 @@
+import {wallCoordinates} from './physical-wall.mjs';
 /** Ordered surface coordinates; frame index is never inferred from position. */
 const fail = message => { throw new TypeError(message); };
 const validId = v => typeof v === 'string' && v.length > 0 && v.length <= 120;
@@ -50,7 +51,14 @@ const random = i => {const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.fl
 export const constellation=base('constellation','Irregular constellation',2,1.35,
   Array.from({length:180},(_,i)=>({id:'star-'+i,x:.04+.92*random(i*2),y:.04+.92*random(i*2+1),group:'stars'})),
   'Seeded irregular point study; no measured coordinates.');
-export const layouts=Object.freeze([wall,curtain,room,constellation]);
+// Dimensions are display metadata only; Performance always receives the exact normalized points.
+export function physicalWallLayout({width=1,height=1}={}) {
+  return base('physical-wall','Twinkly physical wall',width,height,
+    wallCoordinates.map((p,i)=>({...p,id:String(i),group:'wall'})),
+    'Recovered 250 RGBW device-state points, ordered; 16 approximate columns, serpentine. Nominal aspect ratio only.');
+}
+export const physicalWall=physicalWallLayout();
+export const layouts=Object.freeze([physicalWall,wall,curtain,room,constellation]);
 /** Studio CanvasLed uses percentages (0..100). The array order must match pixels. */
 export function fromStudioCanvas(canvas,{revision,width,height}) {
   if(!canvas || !Array.isArray(canvas.leds)) fail('Expected ordered Canvas LEDs');
