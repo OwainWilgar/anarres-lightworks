@@ -12,7 +12,7 @@ export interface MusicModule {
   PcmFeatureProducer: new (options: Record<string, unknown>) => ProducerPort;
 }
 export interface MusicOptions {
-  strategy?: 'fusion';
+  strategy?: 'legacy'|'tempo-bank'|'interval'|'fusion';
   lowEnd?: boolean;
   enhanced?: boolean;
   authorisedPcm?: boolean;
@@ -22,9 +22,10 @@ export interface MusicOptions {
   provenance: string;
 }
 export function createMusicAdapter(module: MusicModule, opts: MusicOptions): MusicAdapter {
+  if(opts.strategy!==undefined&&!['legacy','tempo-bank','interval','fusion'].includes(opts.strategy))throw Error('Invalid Music analysis strategy');
   const producer = new module.PcmFeatureProducer({
     lowEnd:opts.lowEnd??true,
-    ...(opts.strategy ? {analysis:{strategy:opts.strategy}} : {}),
+    ...(opts.strategy&&opts.strategy!=='legacy' ? {analysis:{strategy:opts.strategy}} : {}),
     ...(opts.enhanced ? {intelligenceClock:opts.clock} : {})
   });
   if(typeof producer.pushPcmWithAttacks !== 'function') throw Error('Music lacks the December attack-lane contract');

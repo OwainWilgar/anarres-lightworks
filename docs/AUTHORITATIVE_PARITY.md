@@ -90,7 +90,7 @@ profiles remain explicit compatibility options, not the parity reference.
 * Replaced laptop-demo's Dec 11 pins with the Core release dependency pins.
   Explicit low-end enabled, classic/unprojected Music by default, no redundant
   analysis. The primary service uses a zero default visual delay rather than
-  its previous 60 ms. Optional fusion and qualified Enhanced Music still exist
+  its previous 60 ms. Optional tempo-bank, interval, fusion and qualified Enhanced Music still exist
   at the service/harness boundary. External browser capture remains Classic:
   do not silently authorize the tonal worker on captured PCM. Performance's
   Enhanced interpretation is independently selectable; without fresh Music
@@ -114,7 +114,7 @@ profiles remain explicit compatibility options, not the parity reference.
   (Classic Expressive), `expressive-evolved` (Expressive),
   `expressive-flow` (Expressive Flow). A starts with Classic Expressive and B
   with Expressive, both Classic mode unless changed. Ambient/raw effects retain
-  their respective lists; no composition/recipe/engine assets are deleted.
+  their respective lists; no composition/recipe/engine assets are deleted. Actual pinned catalogue inspection: 37 available music entries, 48 ambient, 44 spatial recipes and 82 raw gallery entries (the shared-cache exclusion remains).
 * The host's scheduling model is not the Pi scheduling model: the laptop
   runtime admits causal packets and paints on host ticks with its bounded queue
   rather than Core's Twinkly pull clock. Explicit reset and reconfiguration
@@ -181,6 +181,8 @@ score and all ordered RGBW pixels equal. Concatenated frame byte hashes:
 | Classic Expressive | 29c5595f50afb4069e42cfa6835a58b59d44967eca682cda98f4ea68d0d592b2 |
 | Expressive | 4e54ab49a85f8dab06ad673df69f714b917f5eb383968cad2617a2e09080bd25 |
 | Expressive Flow | 0c4fd924a011ae24419be6c842741d2c8e28c52d0e3115d53e9f23359fc229db |
+
+The browser smoke now asserts the default physical layout, exact three musical IDs in both panels, ambient options and return to music. It was not executed here: the Chromium wrapper has no installed browser binary. The automated selector/geometry tests passed; no screenshot or visual acceptance is claimed.
 
 No authorized recording was supplied for this exercise; no actual musical
 material was generated or retrieved. Real track/physical wall acceptance is

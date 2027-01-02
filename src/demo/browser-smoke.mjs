@@ -12,6 +12,11 @@ try{
  const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:2});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base);
+ await page.waitForFunction(()=>document.querySelector('#provenance')?.textContent==='DIAGNOSTIC FIXTURE');
+ assert.equal(await page.locator('#layout').inputValue(),'physical-wall');
+ // Recorded captures are valid only on their original rehearsal mapping.
+ await page.locator('#layout').selectOption('wall');
+ await page.locator('.composition').first().selectOption('colour-tides');
  await page.waitForFunction(()=>document.querySelector('#provenance')?.textContent==='RECORDED ENGINE OUTPUT');
  await page.waitForFunction(()=>document.querySelector('canvas')?.width>1000);
  await page.screenshot({path:out+'/laptop.png'});

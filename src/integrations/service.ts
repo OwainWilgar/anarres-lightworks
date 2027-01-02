@@ -2,7 +2,7 @@ import type { Selection, GallerySelection, Entry, Palette, ColourTreatment } fro
 import type { CaptureChunk, InterpretationConfig, OutputFrame } from '../contracts/index.js';
 
 export interface ServiceConfig {
-  strategy?: 'fusion';
+  strategy?: 'legacy'|'tempo-bank'|'interval'|'fusion';
   enhancedMusic: boolean;
   authorisedPcm: boolean;
   delayMs: number;
